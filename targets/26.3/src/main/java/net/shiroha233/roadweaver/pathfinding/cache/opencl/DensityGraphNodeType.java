@@ -1,0 +1,35 @@
+package net.shiroha233.roadweaver.pathfinding.cache.opencl;
+
+/** Node types of the compiled density graph. The ordinals are the NODE_* constants of the kernel. */
+public enum DensityGraphNodeType {
+    CONSTANT,
+    ADD,
+    SUB,
+    MUL,
+    DIV,
+    MIN,
+    MAX,
+    CLAMP,
+    ABS,
+    SQUARE,
+    CUBE,
+    SQRT,
+    LEAKY_RELU,
+    RECIPROCAL,
+    NEGATE,
+    SQUEEZE,
+    LOG,
+    SIGN,
+    GRADIENT,
+    RANGE_CHOICE,
+    NOISE,
+    SHIFTED_NOISE,
+    TECTONIC_NOISE,
+    SPLINE,
+    INTERPOLATED,
+    END_ISLAND,
+    LERP,
+    POW,
+    ROUND,
+    DISTANCE_TO_POINT
+}
