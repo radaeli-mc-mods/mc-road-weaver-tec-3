@@ -17,26 +17,17 @@ pluginManagement {
 		}
 
 		mavenCentral()
-
-		maven { url = 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
-		maven { url = 'https://maven.aliyun.com/repository/public/' }
-		maven { url = 'https://repo.huaweicloud.com/repository/maven/' }
 	}
 }
 
 dependencyResolutionManagement {
 	repositories {
-		maven { url = 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
-		maven { url = 'https://maven.aliyun.com/repository/public/' }
-		maven { url = 'https://repo.huaweicloud.com/repository/maven/' }
-
 		mavenCentral()
 		maven { url = 'https://maven.fabricmc.net/' }
 		maven { url = 'https://maven.architectury.dev/' }
 		maven { url = 'https://api.modrinth.com/maven' }
 		maven { url = 'https://maven.minecraftforge.net/' }
 		maven { url = 'https://maven.neoforged.net/releases/' }
-		maven { url = 'https://bmclapi2.bangbang93.com/maven/' }
 
 		exclusiveContent {
 			forRepository {

@@ -24,7 +24,7 @@ allprojects {
 	apply plugin: 'architectury-plugin'
 	
 	group = 'net.shiroha233.roadweaver'
-	version = '2.4.1-1.21.1'
+	version = "${rootProject.mod_version}-${rootProject.minecraft_version}"
 	
 	repositories {
 		maven { url = 'https://maven.architectury.dev/' }

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/radaeli-mc-mods/mc-ci/main/schemas/mod-pipeline.schema.json",
+  "displayName": "RoadWeaver - Tectonic V3",
+  "java": [21],
+  "checks": [":common:test", ":fabric:build"],
+  "curseforge": {
+    "projectId": "1779058",
+    "releaseType": "auto"
+  },
+  "targets": [
+    {
+      "id": "neoforge-1.21.1",
+      "task": ":neoforge:build",
+      "files": ["neoforge/build/libs/roadweaver-tec3-neoforge-*-1.21.1.jar"],
+      "loaders": ["neoforge"],
+      "gameVersions": ["1.21.1"],
+      "java": 21,
+      "dependencies": ["tectonic(optional)"]
+    }
+  ]
+}
