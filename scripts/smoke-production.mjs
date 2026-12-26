@@ -67,7 +67,7 @@ child.on('close', code => {
   const roads = files.filter(file => /roads\/minecraft_overworld\/roads\/[^/]+$/.test(file)).length;
   // NeoForge and Forge servers have no LWJGL, so falling back to the CPU is expected there.
   // Netty logs its missing Linux and macOS transports on Windows with or without this mod.
-  const problems = log.split('\n').filter(line => !/org[\/.]lwjgl|shaded\.lwjgl|io\.netty\.channel\.(epoll|kqueue)\.Native/.test(line)).filter(line => /\/(ERROR|FATAL)\]|Mixin apply.*failed|NoClassDefFoundError|NoSuchMethodError/.test(line));
+  const problems = log.split('\n').filter(line => !/org[\/.]lwjgl|shaded\.lwjgl|io\.netty\.channel\.(epoll|kqueue)\.Native/.test(line)).filter(line => /\/(ERROR|FATAL)\]|Mixin apply.*failed|NoClassDefFoundError|NoSuchMethodError|does not support these generation settings/.test(line));
   const passed = code === 0 && /Done \(/.test(log) && roads > 0 && problems.length === 0;
   console.log(`${target} production: ${passed ? 'PASS' : 'FAIL'} exit=${code} roads=${roads} errors=${problems.length}`);
   console.log(log.split('\n').filter(line => /roadweaver/i.test(line)).slice(-12).join('\n'));

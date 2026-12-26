@@ -6,6 +6,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -44,10 +46,18 @@ public final class RoadWeaverNeoForge {
         IEventBus gameBus = NeoForge.EVENT_BUS;
         gameBus.addListener((RegisterCommandsEvent event) -> MapAccessCommand.register(event.getDispatcher()));
         gameBus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
-            if (event.getEntity() instanceof ServerPlayer player) MapNetwork.syncMapAccess(player);
+            // The event fires before the operator list changes, so the client is told afterwards.
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MinecraftServer server = player.level().getServer();
+                server.schedule(new TickTask(server.getTickCount(), () -> MapNetwork.syncMapAccess(player)));
+            }
         });
         gameBus.addListener((PermissionsChangedEvent event) -> {
-            if (event.getEntity() instanceof ServerPlayer player) MapNetwork.syncMapAccess(player);
+            // The event fires before the operator list changes, so the client is told afterwards.
+            if (event.getEntity() instanceof ServerPlayer player) {
+                MinecraftServer server = player.level().getServer();
+                server.schedule(new TickTask(server.getTickCount(), () -> MapNetwork.syncMapAccess(player)));
+            }
         });
         gameBus.addListener((ServerStartedEvent event) -> ServerPlanningHooks.onServerStarted(event.getServer()));
         gameBus.addListener((ServerTickEvent.Post event) -> ServerPlanningHooks.onServerTick(event.getServer()));

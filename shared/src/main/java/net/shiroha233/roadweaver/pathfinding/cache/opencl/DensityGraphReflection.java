@@ -3,7 +3,6 @@ package net.shiroha233.roadweaver.pathfinding.cache.opencl;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.lang.reflect.RecordComponent;
 
 final class DensityGraphReflection {
     private DensityGraphReflection() {}
@@ -26,20 +25,23 @@ final class DensityGraphReflection {
     }
 
     static Object readRecord(Object owner, int componentIndex) {
-        if (owner == null || componentIndex < 0 || !owner.getClass().isRecord()) {
+        if (owner == null || componentIndex < 0 || !(owner instanceof Record)) {
             return null;
         }
-        RecordComponent[] components = owner.getClass().getRecordComponents();
-        if (componentIndex >= components.length) {
-            return null;
+        // Component accessors have no matching method in obfuscated production, but the fields keep their order.
+        int index = 0;
+        for (Field field : owner.getClass().getDeclaredFields()) {
+            if (Modifier.isStatic(field.getModifiers()) || field.isSynthetic() || index++ != componentIndex) {
+                continue;
+            }
+            try {
+                field.setAccessible(true);
+                return field.get(owner);
+            } catch (Throwable ignored) {
+                return null;
+            }
         }
-        try {
-            Method accessor = components[componentIndex].getAccessor();
-            accessor.setAccessible(true);
-            return accessor.invoke(owner);
-        } catch (Throwable ignored) {
-            return null;
-        }
+        return null;
     }
 
     static double readRecordDouble(Object owner, int componentIndex, double fallback) {

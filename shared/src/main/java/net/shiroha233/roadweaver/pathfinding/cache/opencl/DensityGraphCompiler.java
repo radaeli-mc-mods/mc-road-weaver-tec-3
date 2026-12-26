@@ -372,14 +372,15 @@ public final class DensityGraphCompiler {
         if (!(function instanceof BlendedNoise blendedNoise)) {
             throw new UnsupportedDensityGraphException("blended noise node has unexpected implementation");
         }
-        PerlinNoise minLimit = (PerlinNoise) DensityGraphReflection.read(blendedNoise, "minLimitNoise");
-        PerlinNoise maxLimit = (PerlinNoise) DensityGraphReflection.read(blendedNoise, "maxLimitNoise");
-        PerlinNoise main = (PerlinNoise) DensityGraphReflection.read(blendedNoise, "mainNoise");
-        double xzMultiplier = DensityGraphReflection.readDouble(blendedNoise, "xzMultiplier", Double.NaN);
-        double yMultiplier = DensityGraphReflection.readDouble(blendedNoise, "yMultiplier", Double.NaN);
-        double xzFactor = DensityGraphReflection.readDouble(blendedNoise, "xzFactor", Double.NaN);
-        double yFactor = DensityGraphReflection.readDouble(blendedNoise, "yFactor", Double.NaN);
-        double smearScale = DensityGraphReflection.readDouble(blendedNoise, "smearScaleMultiplier", Double.NaN);
+        // Production names are obfuscated before 26.1, so private vanilla fields are found by type and position.
+        PerlinNoise minLimit = (PerlinNoise) DensityGraphReflection.readField(blendedNoise, PerlinNoise.class, 0);
+        PerlinNoise maxLimit = (PerlinNoise) DensityGraphReflection.readField(blendedNoise, PerlinNoise.class, 1);
+        PerlinNoise main = (PerlinNoise) DensityGraphReflection.readField(blendedNoise, PerlinNoise.class, 2);
+        double xzMultiplier = DensityGraphReflection.readFieldDouble(blendedNoise, 0, Double.NaN);
+        double yMultiplier = DensityGraphReflection.readFieldDouble(blendedNoise, 1, Double.NaN);
+        double xzFactor = DensityGraphReflection.readFieldDouble(blendedNoise, 2, Double.NaN);
+        double yFactor = DensityGraphReflection.readFieldDouble(blendedNoise, 3, Double.NaN);
+        double smearScale = DensityGraphReflection.readFieldDouble(blendedNoise, 4, Double.NaN);
         if (minLimit == null || maxLimit == null || main == null
                 || Double.isNaN(xzMultiplier) || Double.isNaN(yMultiplier)
                 || Double.isNaN(xzFactor) || Double.isNaN(yFactor) || Double.isNaN(smearScale)) {
@@ -399,7 +400,7 @@ public final class DensityGraphCompiler {
     }
 
     private int endIsland(DensityFunction function) {
-        Object simplexObject = DensityGraphReflection.read(function, "islandNoise");
+        Object simplexObject = DensityGraphReflection.readField(function, SimplexNoise.class, 0);
         if (!(simplexObject instanceof SimplexNoise simplexNoise)) {
             throw new UnsupportedDensityGraphException("end island node is missing simplex noise");
         }
