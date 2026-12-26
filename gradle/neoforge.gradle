@@ -41,8 +41,15 @@ dependencies {
     // The client reuses Minecraft's LWJGL. The binding is relocated, so it cannot clash with another mod's copy.
     def openCl = "org.lwjgl:lwjgl-opencl:${property('lwjgl_version')}"
     implementation(openCl) { transitive = false }
-    additionalRuntimeClasspath(openCl) { transitive = false }
+    // Minecraft 26.1 removed the separate runtime classpath: plain dependencies are visible to the game.
+    if (minecraftVersion.startsWith('1.')) additionalRuntimeClasspath(openCl) { transitive = false }
     embeddedOpenCl(openCl) { transitive = false }
+    // Development servers have no LWJGL. Adding it lets them check the GPU results as well.
+    def system = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+    def natives = system.contains('win') ? 'windows' : system.contains('mac') ? 'macos-arm64' : 'linux'
+    def serverRuntime = minecraftVersion.startsWith('1.') ? 'serverAdditionalRuntimeClasspath' : 'runtimeOnly'
+    add(serverRuntime, "org.lwjgl:lwjgl:${property('lwjgl_version')}") { transitive = false }
+    add(serverRuntime, "org.lwjgl:lwjgl:${property('lwjgl_version')}:natives-${natives}") { transitive = false }
 
     validation.mods.each { runtimeOnly it }
     // The unit tests check the density functions of the real Tectonic.

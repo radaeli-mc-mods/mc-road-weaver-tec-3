@@ -56,7 +56,8 @@ dependencies {
     }
     testRuntimeOnly configurations.embeddedNatives.incoming.files
 
-    validation.mods.each { add modRuntimeOnlyName, it }
+    // Loom drops the JARs nested in development mods, so their plain libraries are listed with full coordinates.
+    validation.mods.each { add it.startsWith('maven.modrinth:') ? modRuntimeOnlyName : 'runtimeOnly', it }
 }
 
 tasks.named('jar', Jar) {

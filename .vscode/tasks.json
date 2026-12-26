@@ -2,32 +2,277 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Minecraft: build Fabric",
-      "type": "shell",
-      "command": ".\\gradlew.bat",
+      "label": "RoadWeaver Tec3: Build All",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
       "args": [
-        ":fabric:build",
+        "--no-daemon",
+        "--no-parallel",
+        "buildAll",
         "--console=plain"
       ],
       "options": {
-        "env": {
-          "JAVA_HOME": "${env:JAVA_HOME_21}"
-        },
         "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Verify All",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "verifyAll",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Build Forge 1.20.1",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "build-forge-1.20.1",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Build Fabric 1.20.1",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "build-fabric-1.20.1",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Build NeoForge 1.21.1",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "build-neoforge-1.21.1",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Build Fabric 1.21.1",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "build-fabric-1.21.1",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Build NeoForge 26.1.2",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "build-neoforge-26.1.2",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Build Fabric 26.1.2",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "build-fabric-26.1.2",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Build NeoForge 26.2",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "build-neoforge-26.2",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Build Fabric 26.2",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "build-fabric-26.2",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Build NeoForge 26.3",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "build-neoforge-26.3",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Build Fabric 26.3",
+      "type": "process",
+      "command": "${workspaceFolder}\\gradlew.bat",
+      "args": [
+        "--no-daemon",
+        "--no-parallel",
+        "build-fabric-26.3",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": "$gradle",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "RoadWeaver Tec3: Run client Forge 1.20.1",
+      "type": "shell",
+      "command": ".\\gradlew.bat",
+      "args": [
+        ":forge:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\1.20.1"
       },
       "presentation": {
         "reveal": "always",
-        "clear": true,
-        "panel": "dedicated"
+        "panel": "dedicated",
+        "clear": true
       },
-      "runOptions": {
-        "instanceLimit": 1
-      },
-      "problemMatcher": [],
-      "group": "build"
+      "problemMatcher": []
     },
     {
-      "label": "Minecraft: run client Fabric",
+      "label": "RoadWeaver Tec3: Run client Fabric 1.20.1",
       "type": "shell",
       "command": ".\\gradlew.bat",
       "args": [
@@ -35,122 +280,156 @@
         "--console=plain"
       ],
       "options": {
-        "env": {
-          "JAVA_HOME": "${env:JAVA_HOME_21}"
-        },
-        "cwd": "${workspaceFolder}"
-      },
-      "presentation": {
-        "reveal": "always",
-        "clear": true,
-        "panel": "dedicated"
-      },
-      "runOptions": {
-        "instanceLimit": 1
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "Minecraft: build NeoForge",
-      "type": "shell",
-      "command": ".\\gradlew.bat",
-      "args": [
-        ":neoforge:build",
-        "--console=plain"
-      ],
-      "options": {
-        "env": {
-          "JAVA_HOME": "${env:JAVA_HOME_21}"
-        },
-        "cwd": "${workspaceFolder}"
-      },
-      "presentation": {
-        "reveal": "always",
-        "clear": true,
-        "panel": "dedicated"
-      },
-      "runOptions": {
-        "instanceLimit": 1
-      },
-      "problemMatcher": [],
-      "group": "build"
-    },
-    {
-      "label": "Minecraft: run client NeoForge",
-      "type": "shell",
-      "command": ".\\gradlew.bat",
-      "args": [
-        ":neoforge:runClient",
-        "--console=plain"
-      ],
-      "options": {
-        "env": {
-          "JAVA_HOME": "${env:JAVA_HOME_21}"
-        },
-        "cwd": "${workspaceFolder}"
-      },
-      "presentation": {
-        "reveal": "always",
-        "clear": true,
-        "panel": "dedicated"
-      },
-      "runOptions": {
-        "instanceLimit": 1
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "Minecraft: build all loaders",
-      "type": "shell",
-      "command": ".\\gradlew.bat",
-      "args": [
-        ":fabric:build",
-        ":neoforge:build",
-        "--console=plain"
-      ],
-      "options": {
-        "env": {
-          "JAVA_HOME": "${env:JAVA_HOME_21}"
-        },
-        "cwd": "${workspaceFolder}"
-      },
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "presentation": {
-        "reveal": "always",
-        "clear": true,
-        "panel": "dedicated"
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "Minecraft: run client NeoForge + Tectonic 3",
-      "type": "shell",
-      "command": ".\\gradlew.bat",
-      "args": [
-        ":neoforge:runClient",
-        "-PterrainValidation=true",
-        "-PterrainClientSmoke=true",
-        "-PtectonicRuntimeJar=${env:USERPROFILE}/Downloads/tectonic-3.0.28-neoforge-21.1.jar",
-        "-PapollibRuntimeJar=${workspaceFolder}/build/tectonic-reference/apollib-1.1.6-neoforge-21.1.jar",
-        "-PlithostitchedRuntimeJar=${workspaceFolder}/build/tectonic-reference/lithostitched-1.7.13-neoforge-21.1.jar",
-        "--console=plain"
-      ],
-      "options": {
-        "cwd": "${workspaceFolder}",
-        "env": {
-          "JAVA_HOME": "${env:JAVA_HOME_21}"
-        }
+        "cwd": "${workspaceFolder}\\targets\\1.20.1"
       },
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
         "clear": true
       },
-      "runOptions": {
-        "instanceLimit": 1
+      "problemMatcher": []
+    },
+    {
+      "label": "RoadWeaver Tec3: Run client NeoForge 1.21.1",
+      "type": "shell",
+      "command": ".\\gradlew.bat",
+      "args": [
+        ":neoforge:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\1.21.1"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "RoadWeaver Tec3: Run client Fabric 1.21.1",
+      "type": "shell",
+      "command": ".\\gradlew.bat",
+      "args": [
+        ":fabric:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\1.21.1"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "RoadWeaver Tec3: Run client NeoForge 26.1.2",
+      "type": "shell",
+      "command": ".\\gradlew.bat",
+      "args": [
+        ":neoforge:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\26.1.2"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "RoadWeaver Tec3: Run client Fabric 26.1.2",
+      "type": "shell",
+      "command": ".\\gradlew.bat",
+      "args": [
+        ":fabric:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\26.1.2"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "RoadWeaver Tec3: Run client NeoForge 26.2",
+      "type": "shell",
+      "command": ".\\gradlew.bat",
+      "args": [
+        ":neoforge:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\26.2"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "RoadWeaver Tec3: Run client Fabric 26.2",
+      "type": "shell",
+      "command": ".\\gradlew.bat",
+      "args": [
+        ":fabric:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\26.2"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "RoadWeaver Tec3: Run client NeoForge 26.3",
+      "type": "shell",
+      "command": ".\\gradlew.bat",
+      "args": [
+        ":neoforge:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\26.3"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "RoadWeaver Tec3: Run client Fabric 26.3",
+      "type": "shell",
+      "command": ".\\gradlew.bat",
+      "args": [
+        ":fabric:runClient",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\targets\\26.3"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
       },
       "problemMatcher": []
     }

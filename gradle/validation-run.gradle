@@ -5,7 +5,8 @@
 def enabled = findProperty('terrainValidation') == 'true'
 def scenario = findProperty('terrainScenario') ?: 'default'
 
-def tectonic = (property("validation_mods_${project.name}") as String).tokenize(',').collect { "maven.modrinth:${it.trim()}".toString() }
+def tectonic = (property("validation_mods_${project.name}") as String).tokenize(',')*.trim()
+        .collect { it.count(':') == 1 ? "maven.modrinth:${it}".toString() : it }
 
 ext.validation = [
     enabled  : enabled,
