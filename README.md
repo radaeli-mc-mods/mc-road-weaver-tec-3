@@ -54,12 +54,24 @@ A Minecraft mod that automatically generates beautiful roads between villages or
 
 ## Compatibility
 
+### Supported versions
+
+| Minecraft | Loaders | Java | Tectonic |
+|---|---|---:|---|
+| 1.20.1 | Forge, Fabric | 17 | 3.0.17 |
+| 1.21.1 | NeoForge, Fabric | 21 | 3.0.28 |
+| 26.1.2 | NeoForge, Fabric | 25 | 3.0.28 |
+| 26.2 | NeoForge, Fabric | 25 | 3.0.28 |
+| 26.3 | NeoForge, Fabric | 25 | 3.0.32 |
+
+Download the JAR whose name ends with your Minecraft version and loader, for example `+1.21.1-fabric.jar`. Cloth Config is included. Fabric also needs Fabric API. Tectonic is optional.
+
 - New versions (2.0.0+) completely abandon the old `/locate` command search mechanism, no longer blocking the game main thread
 - Structure prediction, road network planning and pathfinding all run in dedicated thread pools; main thread only handles driving and result application
 
 ### Known Compatibility & Performance Issues
 
-- This fork supports **Tectonic 3.0.28 on NeoForge 1.21.1**, including custom terrain height limits and alternate noise scaling. See the [Tectonic 3 guide](docs/tectonic3.md) and [configuration reference](docs/configuration.md).
+- This fork supports **Tectonic v3** on the versions below, including custom terrain height limits and alternate noise scaling. See the [Tectonic 3 guide](docs/tectonic3.md) and [configuration reference](docs/configuration.md).
 - Existing chunks and roads are preserved when updating. Roads appear as new chunks generate; previously explored chunks are not paved retroactively.
 - This mod relies on vanilla mechanics, so it's incompatible with mods that overhaul vanilla mechanics like TerraFirmaCraft: The Next Generation
 

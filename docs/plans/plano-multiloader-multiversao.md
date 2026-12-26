@@ -1,8 +1,13 @@
 # RoadWeaver Tectonic 3 — plano multiloader e multiversão
 
-Data: 2026-12-25. Status: proposta, nada implementado.
+Data: 2026-12-25. Status: implementado em 2026-12-26. Resultados em [multiloader-validation.md](../validation/multiloader-validation.md).
 
-A investigação foi somente de leitura: nenhum build ou teste foi executado. Os critérios de aceite são entregas futuras.
+O texto abaixo é o plano original. A implementação difere dele nestes pontos:
+
+- Todos os targets usam Gradle 9.6.0. O Loom é o 1.17.21 e o ModDevGradle é o 2.0.148.
+- O código Minecraft comum fica em `shared/src/main/java`, não em `shared/src/minecraft/java`.
+- As camadas são combinadas por prioridade: o arquivo do target mais específico substitui o do pai. `source-renames.txt` cobre as trocas simples de nomes da API. O que só as versões 1.x usam fica em `targets/1.21.1/src`, e `tools/verify-source-layers.mjs` confere isso.
+- O fork não foi sincronizado com o RoadWeaver original.
 
 ## Resumo
 

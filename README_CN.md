@@ -42,12 +42,24 @@
 
 ## 兼容性
 
+### 支持的版本
+
+| Minecraft | 加载器 | Java | Tectonic |
+|---|---|---:|---|
+| 1.20.1 | Forge, Fabric | 17 | 3.0.17 |
+| 1.21.1 | NeoForge, Fabric | 21 | 3.0.28 |
+| 26.1.2 | NeoForge, Fabric | 25 | 3.0.28 |
+| 26.2 | NeoForge, Fabric | 25 | 3.0.28 |
+| 26.3 | NeoForge, Fabric | 25 | 3.0.32 |
+
+请下载文件名以对应 Minecraft 版本和加载器结尾的 JAR，例如 `+1.21.1-fabric.jar`。已内置 Cloth Config。Fabric 还需要 Fabric API。Tectonic 为可选。
+
 - 新版本（2.0.0 版本以上）完全抛弃了旧版依赖的原版指令 `/locate` 搜索机制，不会阻塞游戏主线程
 - 结构预测、路网规划和寻路均在专用线程池中执行，主线程只负责驱动与结果应用
 
 ### 已知兼容性与性能问题
 
-- 本分支支持 **NeoForge 1.21.1 上的 Tectonic 3.0.28**，包括自定义地形高度与替代噪声缩放。请参阅 [Tectonic 3 指南](docs/tectonic3.md)和[配置参考](docs/configuration.md)。
+- 本分支在下列版本上支持 **Tectonic v3**，包括自定义地形高度与替代噪声缩放。请参阅 [Tectonic 3 指南](docs/tectonic3.md)和[配置参考](docs/configuration.md)。
 - 更新时保留已有区块和道路；道路在新区块生成时铺设，不会追溯铺设已探索区块。
 - 本模组依赖原版机制，所以与群峦传说：次世代等颠覆了原版机制的模组不兼容
 
