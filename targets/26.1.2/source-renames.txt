@@ -45,6 +45,8 @@ originChunk.toLong() => originChunk.pack()
 level.getMaxBuildHeight() - 1 => level.getMaxY()
 y < level.getMaxBuildHeight() => y <= level.getMaxY()
 .getMinSection() => .getMinSectionY()
+# getRespawnData() of the level is a cache that is still empty while the server starts.
+level.getSharedSpawnPos() => level.getLevelData().getRespawnData().pos()
 .getSharedSpawnPos() => .getRespawnData().pos()
 levelData.setSpawn(SpawnCabinPlacer.predictSpawn(level), 0.0F); => levelData.setSpawn(net.minecraft.world.level.storage.LevelData.RespawnData.of(level.dimension(), SpawnCabinPlacer.predictSpawn(level), 0.0F, 0.0F));
 .registryOrThrow( => .lookupOrThrow(
