@@ -1,0 +1,74 @@
+// Build logic shared by the NeoForge targets. Applied after target-conventions.gradle.
+apply from: rootProject.file('../../gradle/validation-run.gradle')
+
+def validation = ext.validation
+
+configurations {
+    embeddedOpenCl
+}
+
+neoForge {
+    version = property('neoforge_version')
+
+    mods {
+        "${modId}" { sourceSet sourceSets.main }
+    }
+
+    // Tests that bootstrap the game registries need the loader.
+    unitTest {
+        enable()
+        testedMod = mods."${modId}"
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = new File(repoRoot, "runs/neoforge-${minecraftVersion}")
+        }
+        server {
+            server()
+            gameDirectory = validation.enabled ? validation.directory : new File(repoRoot, "runs/neoforge-${minecraftVersion}-server")
+            programArgument '--nogui'
+            validation.jvmArgs.each { jvmArgument it }
+        }
+    }
+}
+
+dependencies {
+    implementation "me.shedaniel.cloth:cloth-config-neoforge:${property('cloth_config_version')}"
+    jarJar "me.shedaniel.cloth:cloth-config-neoforge:${property('cloth_config_version')}"
+
+    // The client reuses Minecraft's LWJGL. The binding is relocated, so it cannot clash with another mod's copy.
+    def openCl = "org.lwjgl:lwjgl-opencl:${property('lwjgl_version')}"
+    implementation(openCl) { transitive = false }
+    additionalRuntimeClasspath(openCl) { transitive = false }
+    embeddedOpenCl(openCl) { transitive = false }
+
+    validation.mods.each { runtimeOnly it }
+    // The unit tests check the density functions of the real Tectonic.
+    validation.tectonic.each { testRuntimeOnly it }
+}
+
+tasks.named('jar', Jar) {
+    archiveClassifier = 'slim'
+}
+
+// Holds the mod and the relocated OpenCL binding.
+tasks.named('shadowJar') {
+    archiveClassifier = 'shaded'
+    configurations = [project.configurations.embeddedOpenCl]
+    relocate 'org.lwjgl.opencl', 'net.shiroha233.roadweaver.shaded.lwjgl.opencl'
+    exclude 'module-info.class', 'META-INF/versions/**', 'META-INF/maven/**', 'META-INF/INDEX.LIST'
+}
+
+// Shadow would unpack nested JARs, so Cloth Config is added in a second step.
+tasks.register('productionJar', Jar) {
+    group = 'build'
+    description = 'Builds the JAR that players install'
+    from zipTree(tasks.named('shadowJar').flatMap { it.archiveFile })
+    from tasks.named('jarJar')
+    exclude 'META-INF/MANIFEST.MF'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.named('assemble') { dependsOn 'productionJar' }

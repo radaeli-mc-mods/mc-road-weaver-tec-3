@@ -1,0 +1,67 @@
+// Build logic shared by the Fabric targets. Applied after target-conventions.gradle.
+apply from: rootProject.file('../../gradle/validation-run.gradle')
+
+def validation = ext.validation
+
+// Minecraft 26.1 dropped obfuscation, so mods and mixins are no longer remapped.
+def obfuscated = minecraftVersion.startsWith('1.')
+def modImplementationName = obfuscated ? 'modImplementation' : 'implementation'
+def modRuntimeOnlyName = obfuscated ? 'modRuntimeOnly' : 'runtimeOnly'
+
+configurations {
+    embeddedNatives
+}
+
+loom {
+    if (obfuscated) {
+        mixin {
+            useLegacyMixinAp = true
+            defaultRefmapName = 'roadweaver.refmap.json'
+        }
+    }
+    runs {
+        client {
+            client()
+            setConfigName('Fabric Client')
+            runDir "../../../runs/fabric-${minecraftVersion}"
+        }
+        server {
+            server()
+            setConfigName('Fabric Server')
+            runDir validation.enabled ? projectDir.toPath().relativize(validation.directory.toPath()).toString() : "../../../runs/fabric-${minecraftVersion}-server"
+            validation.jvmArgs.each { vmArg it }
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraftVersion}"
+    if (obfuscated) mappings loom.officialMojangMappings()
+    add modImplementationName, "net.fabricmc:fabric-loader:${property('fabric_loader_version')}"
+    add modImplementationName, "net.fabricmc.fabric-api:fabric-api:${property('fabric_api_version')}"
+
+    add(modImplementationName, "me.shedaniel.cloth:cloth-config-fabric:${property('cloth_config_version')}") {
+        exclude group: 'net.fabricmc.fabric-api'
+    }
+    include "me.shedaniel.cloth:cloth-config-fabric:${property('cloth_config_version')}"
+
+    // Dedicated servers do not ship LWJGL, so its Java API and natives travel with the mod.
+    def lwjgl = property('lwjgl_version')
+    ['lwjgl', 'lwjgl-opencl'].each { module ->
+        implementation("org.lwjgl:${module}:${lwjgl}") { transitive = false }
+        include("org.lwjgl:${module}:${lwjgl}") { transitive = false }
+    }
+    ['windows', 'windows-arm64', 'linux', 'linux-arm64', 'macos', 'macos-arm64'].each {
+        embeddedNatives("org.lwjgl:lwjgl:${lwjgl}:natives-${it}") { transitive = false }
+    }
+    testRuntimeOnly configurations.embeddedNatives.incoming.files
+
+    validation.mods.each { add modRuntimeOnlyName, it }
+}
+
+tasks.named('jar', Jar) {
+    from({ configurations.embeddedNatives.collect { zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/versions/**', 'META-INF/INDEX.LIST', '**/module-info.class'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

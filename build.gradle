@@ -1,142 +1,77 @@
-// 根项目配置 - 多模块项目
+import groovy.json.JsonSlurper
+
 plugins {
-	id 'architectury-plugin' version '3.4-SNAPSHOT'
-	id 'dev.architectury.loom' version '1.7-SNAPSHOT' apply false
+    id 'java-base'
 }
 
-architectury {
-	minecraft = '1.21.1'
+def pipeline = new JsonSlurper().parse(file('.github/mod-pipeline.json'))
+def windows = System.getProperty('os.name').startsWith('Windows')
+def wrapperCommand = windows ? ['cmd.exe', '/d', '/c', '.\\gradlew.bat'] : ['sh', './gradlew']
+def modVersion = providers.gradleProperty('mod_version')
+
+def verifyLayers = tasks.register('verifySourceLayers', Exec) {
+    group = 'verification'
+    description = 'Checks that shared code is free of overrides and that common code never uses Minecraft.'
+    commandLine 'node', 'tools/verify-source-layers.mjs'
 }
 
-def legacyIdeOutputDirs = [
-	file('common/bin'),
-	file('fabric/bin'),
-	file('neoforge/bin')
-]
+def buildTasks = []
+def ciTasks = []
 
-tasks.register('cleanLegacyIdeOutputs', Delete) {
-	description = 'Deletes stale IDE output directories that can shadow Gradle build outputs at dev runtime.'
-	delete legacyIdeOutputDirs
-}
-
-allprojects {
-	apply plugin: 'java'
-	apply plugin: 'architectury-plugin'
-	
-	group = 'net.shiroha233.roadweaver'
-	version = "${rootProject.mod_version}-${rootProject.minecraft_version}"
-	
-	repositories {
-		maven { url = 'https://maven.architectury.dev/' }
-		maven { url = 'https://maven.fabricmc.net/' }
-		maven { url = 'https://maven.minecraftforge.net/' }
-		maven { url = 'https://maven.shedaniel.me/' }
-		maven { url = 'https://maven.terraformersmc.com/' }
-        // curseforge与modrinth平台仓库
-        exclusiveContent {
-            forRepository {
-                maven {
-                    name = 'CurseMaven'
-                    url = 'https://cursemaven.com'
-                }
-            }
-            filter {
-                includeGroup 'curse.maven'
-            }
-        }
-        exclusiveContent {
-            forRepository {
-                maven {
-                    name = 'Modrinth'
-                    url = 'https://api.modrinth.com/maven'
-                }
-            }
-            filter {
-                includeGroup 'maven.modrinth'
-            }
-        }
-		mavenCentral()
-	}
-	
-	tasks.withType(JavaCompile).configureEach {
-		options.encoding = 'UTF-8'
-		options.release = 21
-	}
-	
-	java {
-		toolchain {
-			languageVersion = JavaLanguageVersion.of(21)
-		}
-		withSourcesJar()
-	}
-	
-	// Gradle toolchain 默认只影响编译任务；runClient/Transformer 属于 JavaExec，
-	// 这里强制所有 JavaExec 使用 Java 21 launcher，保证开发运行环境一致。
-	tasks.withType(JavaExec).configureEach {
-		javaLauncher = javaToolchains.launcherFor {
-			languageVersion = JavaLanguageVersion.of(21)
-		}
-		// 设置运行游戏时的玩家名称
-		systemProperty 'minecraft.username', rootProject.properties.getOrDefault('minecraft_username', 'Player')
-	}
-}
-
-subprojects {
-	apply plugin: 'dev.architectury.loom'
-
-	tasks.named('clean').configure {
-		dependsOn rootProject.tasks.named('cleanLegacyIdeOutputs')
-	}
-
-	tasks.withType(JavaExec).configureEach {
-		dependsOn rootProject.tasks.named('cleanLegacyIdeOutputs')
-	}
-	
-	base {
-		archivesName = "${rootProject.name}-tec3-${project.name}"
-	}
-	
-	loom {
-		silentMojangMappingsLicense()
-	}
-	
-	dependencies {
-		minecraft "com.mojang:minecraft:1.21.1"
-		mappings loom.officialMojangMappings()
-	}
-
-    if (project.name in ['fabric', 'neoforge']) {
-        tasks.register('verifySamplingPackaging') {
-            group = 'verification'
-            dependsOn 'remapJar'
-            doLast {
-                def artifact = tasks.named('remapJar').get().archiveFile.get().asFile
-                new java.util.zip.ZipFile(artifact).withCloseable { zip ->
-                    def required = [
-                        'roadweaver.sampling.mixins.json',
-                        'com/radaeli/roadweaver/compat/SamplingContext.class',
-                        "com/radaeli/roadweaver/mixin/${project.name}/GeneratorSamplingAccessor.class",
-                        "com/radaeli/roadweaver/mixin/${project.name}/FluidStatusAccessor.class"
-                    ]
-                    if (project.name == 'fabric') required.add('roadweaver-fabric-refmap.json')
-                    def missing = required.findAll { zip.getEntry(it) == null }
-                    def leaked = zip.entries().findAll {
-                        it.name.startsWith('com/radaeli/roadweaver/validation/') || it.name.startsWith('dev/worldgen/tectonic/')
-                    }
-                    if (!missing.isEmpty() || !leaked.isEmpty()) {
-                        throw new GradleException("Invalid sampling artifact: missing=${missing}, leaked=${leaked*.name}")
-                    }
-                }
-            }
-        }
-        tasks.named('check').configure { dependsOn 'verifySamplingPackaging' }
+pipeline.targets.each { target ->
+    def minecraft = target.gameVersions[0]
+    def loader = target.loaders[0]
+    def targetJava = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(target.java)
     }
-	
-	// 配置runClient任务，设置固定的玩家名称（仅 Fabric）
-	if (project.name == 'fabric') {
-		tasks.named('runClient', JavaExec).configure {
-			def username = rootProject.properties.getOrDefault('minecraft_username', 'Player')
-			args '--username', username
-		}
-	}
+
+    // Launch the target's wrapper with its own JDK and Gradle distribution.
+    def targetBuild = tasks.register("build-${target.id}", Exec) {
+        group = 'build'
+        description = "Builds and tests the ${target.id} production JAR"
+        workingDir "targets/${minecraft}"
+        commandLine(wrapperCommand + [
+            ":${loader}:clean", ":${loader}:build",
+            "-Pmod_version=${modVersion.get()}",
+            '--no-daemon', '--no-parallel', '--console=plain', '--stacktrace'
+        ])
+        doFirst {
+            environment 'JAVA_HOME', targetJava.get().metadata.installationPath.asFile.absolutePath
+        }
+    }
+    buildTasks << targetBuild
+
+    ciTasks << tasks.register(target.task, Exec) {
+        group = 'verification'
+        description = "Builds and verifies the ${target.id} production JAR"
+        dependsOn targetBuild, verifyLayers
+        doFirst {
+            def jars = fileTree(rootDir) { include target.files }.files
+            if (jars.size() != 1) {
+                throw new GradleException("Expected one production JAR for ${target.id}, found ${jars}")
+            }
+            commandLine 'node', 'tools/verify-jar.mjs', '--jar', jars.first(), '--minecraft', minecraft,
+                '--loader', loader, '--java', target.java, '--version', modVersion.get()
+        }
+    }
+}
+
+// The targets share caches and need a lot of memory, so they never run at the same time.
+for (int i = 1; i < buildTasks.size(); i++) {
+    def previousBuild = buildTasks[i - 1]
+    def previousCi = ciTasks[i - 1]
+    buildTasks[i].configure { mustRunAfter previousBuild, previousCi }
+    ciTasks[i].configure { mustRunAfter previousCi }
+}
+
+tasks.register('buildAll') {
+    group = 'build'
+    description = 'Builds all targets, one after the other, using each target wrapper and JDK.'
+    dependsOn buildTasks
+}
+
+tasks.register('verifyAll') {
+    group = 'verification'
+    description = 'Runs the common unit tests and verifies all targets, one after the other.'
+    dependsOn ':common:test', ciTasks
 }

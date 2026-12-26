@@ -1,40 +1,28 @@
-// 文件职责：配置 common 模块的共享源码、资源与单元测试依赖。
- architectury {
-    common("fabric", "neoforge")
+plugins {
+    id 'java-library'
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
 }
 
 dependencies {
-    // Architectury API（作为 mod 依赖以启用 Loom 重映射）
-    modImplementation("dev.architectury:architectury:${project.architectury_version}")
-    compileOnly("net.fabricmc:fabric-loader:${project.loader_version}")
-
-    // LWJGL OpenCL - 编译时依赖，运行时 native 由平台模块提供
-    compileOnly("org.lwjgl:lwjgl-opencl:3.3.3")
-
-    testImplementation("org.junit.jupiter:junit-jupiter:5.11.0")
-    // Optional local reference artifact; never embedded in the published mod.
-    if (project.hasProperty('tectonicTestJar')) {
-        testRuntimeOnly files(project.property('tectonicTestJar'))
-    }
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    testRuntimeOnly("org.lwjgl:lwjgl:3.3.3")
-    testRuntimeOnly("org.lwjgl:lwjgl-opencl:3.3.3")
-    testRuntimeOnly("org.lwjgl:lwjgl:3.3.3:natives-windows")
-    testRuntimeOnly("org.lwjgl:lwjgl:3.3.3:natives-linux")
-    testRuntimeOnly("org.lwjgl:lwjgl:3.3.3:natives-macos")
+    compileOnly 'org.slf4j:slf4j-api:2.0.7'
+    testImplementation 'org.slf4j:slf4j-api:2.0.7'
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-tasks.withType(Test).configureEach {
+tasks.named('test') {
     useJUnitPlatform()
 }
- 
-sourceSets {
-    main {
-        java {
-            exclude 'net/shiroha233/roadweaver/client/gui/**'
-        }
-        resources {
-            exclude 'pack.mcmeta'
-        }
-    }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
 }
