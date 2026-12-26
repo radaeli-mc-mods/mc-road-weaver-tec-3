@@ -1,0 +1,48 @@
+/*
+ * prepareProductionServer installs the real server of this loader with the production JAR, as a player would do.
+ * scripts/smoke-production.mjs runs it.
+ */
+def loaderName = project.name
+def serverDirectory = new File(rootProject.file('../..'), "build/production-server/${property('minecraft_version')}-${loaderName}")
+
+configurations {
+    serverInstaller { transitive = false }
+    productionMods { transitive = false }
+}
+
+dependencies {
+    if (loaderName == 'fabric') {
+        serverInstaller 'net.fabricmc:fabric-installer:1.1.0'
+        productionMods "net.fabricmc.fabric-api:fabric-api:${property('fabric_api_version')}"
+    } else {
+        def module = loaderName == 'forge' ? 'net.minecraftforge:forge:1.20.1-' : 'net.neoforged:neoforge:'
+        serverInstaller "${module}${property("${loaderName}_version")}:installer"
+    }
+    // These two bring their own nested libraries in production.
+    (property("validation_mods_${loaderName}") as String).tokenize(',')*.trim()
+        .findAll { it.startsWith('tectonic:') || it.startsWith('lithostitched:') }
+        .each { productionMods "maven.modrinth:${it}" }
+}
+
+tasks.register('installProductionServer', JavaExec) {
+    group = 'verification'
+    description = 'Installs the production server of this loader'
+    def marker = new File(serverDirectory, loaderName == 'fabric' ? 'fabric-server-launch.jar' : 'run.bat')
+    onlyIf { !marker.exists() }
+    classpath = configurations.serverInstaller
+    workingDir = serverDirectory
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(project.property('java_version') as int) }
+    args = loaderName == 'fabric'
+        ? ['server', '-mcversion', project.property('minecraft_version'), '-loader', project.property('fabric_loader_version'), '-downloadMinecraft']
+        : ['--installServer', '.']
+    doFirst { serverDirectory.mkdirs() }
+}
+
+tasks.register('prepareProductionServer', Sync) {
+    group = 'verification'
+    description = 'Puts the production JAR and its optional mods into the production server'
+    dependsOn 'assemble', 'installProductionServer'
+    from(layout.buildDirectory.dir('libs')) { include "*-${loaderName}.jar" }
+    from configurations.productionMods
+    into new File(serverDirectory, 'mods')
+}

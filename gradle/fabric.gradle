@@ -1,5 +1,6 @@
 // Build logic shared by the Fabric targets. Applied after target-conventions.gradle.
 apply from: rootProject.file('../../gradle/validation-run.gradle')
+apply from: rootProject.file('../../gradle/production-server.gradle')
 
 def validation = ext.validation
 
