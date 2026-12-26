@@ -1,0 +1,17 @@
+/*
+ * Settings of the isolated terrain validation server, started by scripts/validate-terrain.mjs with
+ * -PterrainValidation=true -PterrainScenario=<name>. Tectonic comes from Modrinth, so nothing is downloaded by hand.
+ */
+def enabled = findProperty('terrainValidation') == 'true'
+def scenario = findProperty('terrainScenario') ?: 'default'
+
+def tectonic = (property("validation_mods_${project.name}") as String).tokenize(',').collect { "maven.modrinth:${it.trim()}".toString() }
+
+ext.validation = [
+    enabled  : enabled,
+    directory: new File(rootProject.file('../..'), "build/terrain-validation/${property('minecraft_version')}-${project.name}/${scenario}"),
+    mods     : !enabled || scenario == 'no-tectonic' ? [] : tectonic,
+    tectonic : tectonic,
+    jvmArgs  : !enabled ? [] : ['-Droadweaver.validateTerrain=true', "-Droadweaver.validationScenario=${scenario}".toString()] +
+        (scenario == 'config-change' ? ['-Droadweaver.expectReopenedRoad=true'] : [])
+]

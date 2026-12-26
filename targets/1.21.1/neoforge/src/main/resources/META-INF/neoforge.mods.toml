@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "${mod_license}"
+
+[[mods]]
+    modId = "roadweaver"
+    version = "${version}"
+    displayName = "${mod_name}"
+    authors = "${mod_authors}"
+    description = "${mod_description}"
+
+[[mixins]]
+    config = "roadweaver.mixins.json"
+
+[[mixins]]
+    config = "roadweaver.sampling.mixins.json"
+
+[[dependencies.roadweaver]]
+    modId = "neoforge"
+    type = "required"
+    versionRange = "[${loader_minimum},)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.roadweaver]]
+    modId = "minecraft"
+    type = "required"
+    versionRange = "[${minecraft_version}]"
+    ordering = "NONE"
+    side = "BOTH"

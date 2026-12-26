@@ -1,0 +1,31 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.shiroha233.roadweaver.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "net.shiroha233.roadweaver.mixin.MixinConfigPlugin",
+  "mixins": [
+    "MinecraftServerMixin",
+    "TreeFeatureMixin",
+    "HugeMushroomFeatureMixin",
+    "HugeFungusFeatureMixin",
+    "BambooFeatureMixin",
+    "GenericVegetationFeatureMixin",
+    "BeardifierMixin",
+    "StructureManagerAccessor",
+    "dynamictree.DynamicTreeFeatureMixin",
+    "ServerLevelStructureMixin",
+    "tyg.TreeFromStructureNBTFeatureMixin",
+    "rtf.RTFTemplateFeatureMixin",
+    "rtf.RTFBushFeatureMixin"
+  ],
+  "client": [
+    "CreateWorldScreenMixin",
+    "CreateWorldScreenInitMixin",
+    "LevelLoadingScreenMixin",
+    "BiomeGrassColorFailSafeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

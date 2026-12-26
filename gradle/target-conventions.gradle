@@ -1,0 +1,172 @@
+// Conventions shared by every target. Applied by targets/<minecraft>/<loader>/build.gradle.
+def repoRoot = rootProject.file('../..')
+def identity = new Properties()
+new File(repoRoot, 'gradle.properties').withInputStream { identity.load(it) }
+
+def loader = project.name
+def minecraft = property('minecraft_version') as String
+def targetJava = property('java_version') as int
+
+ext.repoRoot = repoRoot
+ext.modId = identity.getProperty('mod_id')
+ext.modVersion = findProperty('mod_version') ?: identity.getProperty('mod_version')
+ext.minecraftVersion = minecraft
+
+group = identity.getProperty('mod_group_id')
+version = "${modVersion}+${minecraft}-${loader}"
+base { archivesName = identity.getProperty('mod_archive_name') }
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(targetJava)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = targetJava
+    options.compilerArgs += ['-Xmaxerrs', '2000']
+}
+
+/*
+ * Source layers, most specific first. When two layers have the same file, the first one wins. source_parents in the
+ * target's gradle.properties adds the targets it builds on; {loader} is replaced by the loader name.
+ */
+def target = "targets/${minecraft}"
+def parents = (findProperty('source_parents') ?: '').tokenize(',')*.trim()
+        .collect { it.replace('{loader}', loader) }
+def layers = (["${target}/${loader}", target] + parents + ['shared', 'common'])
+        .collect { new File(repoRoot, "${it}/src") }
+
+/** API renames. Each parent target contributes its own table, so a rename is written only once. */
+def renameTables = ([target] + parents).unique()
+        .collect { new File(repoRoot, "${it}/source-renames.txt") }.findAll { it.isFile() }
+
+abstract class AssembleSources extends DefaultTask {
+    @Internal List<File> layerRoots = []
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getLayerFiles()
+    @InputFiles @PathSensitive(PathSensitivity.NONE) abstract ConfigurableFileCollection getRenameFiles()
+    /** Path prefix replacements, for data folders renamed by Minecraft. */
+    @Input Map<String, String> pathRenames = [:]
+    @OutputDirectory abstract DirectoryProperty getOutput()
+
+    @TaskAction
+    void assemble() {
+        def renames = []
+        renameFiles.each { table ->
+            table.readLines('UTF-8').each { line ->
+                if (line.isBlank() || line.startsWith('#')) return
+                def (from, to) = line.split(' => ', -1)
+                def left = from[0] ==~ /\w/ ? '(?<![\\w$])' : ''
+                def right = from[-1] ==~ /\w/ ? '(?![\\w$])' : ''
+                renames << [~(left + java.util.regex.Pattern.quote(from) + right), java.util.regex.Matcher.quoteReplacement(to)]
+            }
+        }
+        def out = output.get().asFile
+        def written = [] as Set
+        layerRoots.each { root ->
+            if (!root.isDirectory()) return
+            root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+                def path = root.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+                pathRenames.each { from, to -> if (path.startsWith(from)) path = to + path.substring(from.length()) }
+                if (!written.add(path)) return
+                def content = file.bytes
+                if (path.endsWith('.java') && renames) {
+                    def text = new String(content, 'UTF-8')
+                    renames.each { text = it[0].matcher(text).replaceAll(it[1]) }
+                    content = text.getBytes('UTF-8')
+                }
+                def destination = new File(out, path)
+                if (destination.isFile() && Arrays.equals(destination.bytes, content)) return
+                destination.parentFile.mkdirs()
+                destination.bytes = content
+            }
+        }
+        out.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+            if (!written.contains(out.toPath().relativize(file.toPath()).toString().replace('\\', '/'))) file.delete()
+        }
+    }
+}
+
+def assembleSources = { String name, String directory, Map<String, String> pathRenames = [:] ->
+    tasks.register("assemble${name.capitalize()}", AssembleSources) {
+        group = 'build'
+        description = "Merges the ${directory} source layers of this target"
+        layerRoots = layers.collect { new File(it, directory) }
+        layerFiles.from(layerRoots.findAll { it.isDirectory() })
+        renameFiles.from(renameTables)
+        it.pathRenames = pathRenames
+        output = layout.buildDirectory.dir("layers/${directory}")
+    }
+}
+
+def resourceRenames = findProperty('plural_data_folders') == 'true' ? [
+    'data/roadweaver/structure/': 'data/roadweaver/structures/',
+    'data/roadweaver/loot_table/': 'data/roadweaver/loot_tables/',
+    'data/roadweaver/advancement/': 'data/roadweaver/advancements/',
+    'data/roadweaver/tags/item/': 'data/roadweaver/tags/items/'
+] : [:]
+
+sourceSets {
+    main {
+        java.srcDirs = [assembleSources('mainJava', 'main/java')]
+        resources.srcDirs = [assembleSources('mainResources', 'main/resources', resourceRenames)]
+    }
+    test {
+        java.srcDirs = [assembleSources('testJava', 'test/java')]
+        resources.srcDirs = [assembleSources('testResources', 'test/resources')]
+    }
+}
+// Development-only checks that need a running server. Never part of a production JAR.
+if (findProperty('terrainValidation') == 'true') {
+    sourceSets.main.java.srcDir(assembleSources('validationJava', 'validation/java'))
+}
+
+repositories {
+    // Mojang's repository lists LWJGL without every native library.
+    exclusiveContent {
+        forRepository { mavenCentral() }
+        filter { includeGroup 'org.lwjgl' }
+    }
+    mavenCentral()
+    maven { url = 'https://maven.shedaniel.me/' }
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    maxHeapSize = '1G'
+}
+
+tasks.withType(Jar).configureEach {
+    from(new File(repoRoot, 'LICENSE')) { rename { 'LICENSE_roadweaver' } }
+    from(new File(repoRoot, 'NOTICE')) { rename { 'NOTICE_roadweaver' } }
+}
+
+tasks.named('processResources').configure {
+    def expanded = [
+        version          : "${modVersion}+${minecraft}".toString(),
+        mod_id           : modId,
+        mod_name         : identity.getProperty('mod_name'),
+        mod_description  : identity.getProperty('mod_description'),
+        mod_authors      : identity.getProperty('mod_authors'),
+        mod_license      : identity.getProperty('mod_license'),
+        minecraft_version: minecraft,
+        java_version     : targetJava.toString(),
+        loader_minimum   : project.property("${loader}_minimum".toString()),
+        pack_format      : project.property('pack_format')
+    ]
+    inputs.properties(expanded)
+    filesMatching(['META-INF/neoforge.mods.toml', 'META-INF/mods.toml', 'fabric.mod.json', 'pack.mcmeta']) {
+        expand(expanded)
+    }
+}

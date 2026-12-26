@@ -1,4 +1,3 @@
-
 .gradle/
 build/
 out/
@@ -95,3 +94,6 @@ AGENT.md
 /minecraft-sources
 /.gradle-temp
 CONTEXT.md
+
+/runs/
+/targets/*/.gradle/
