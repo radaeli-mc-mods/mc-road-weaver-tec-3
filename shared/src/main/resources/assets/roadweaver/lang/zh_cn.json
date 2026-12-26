@@ -22,6 +22,7 @@
   "gui.roadweaver.map.legend.completed": "已成功",
   "gui.roadweaver.map.legend.failed": "已失败",
   "key.categories.roadweaver": "RoadWeaver",
+  "key.category.roadweaver.main": "RoadWeaver",
   "key.roadweaver.open_map": "打开地图",
   "key.roadweaver.debug_raw_paths": "显示原始寻路节点（调试）",
   "config.roadweaver.debug_raw_paths": "记录原始路径（调试）",

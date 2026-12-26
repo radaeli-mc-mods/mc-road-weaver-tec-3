@@ -39,7 +39,9 @@ public final class RoadWeaverFabricClient implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(RoadWeaverClient.OPEN_MAP);
         KeyBindingHelper.registerKeyBinding(RoadWeaverClient.DEBUG_RAW_PATHS);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> RoadWeaverClient.onWorldJoin(client));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> RoadWeaverClient.onWorldLeave(client));
+        // Fabric may call this on the network thread, and map textures must be released on the client thread.
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
+                client.execute(() -> RoadWeaverClient.onWorldLeave(client)));
         ClientTickEvents.END_CLIENT_TICK.register(RoadWeaverClient::onClientTick);
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context ->
                 RawPathDebugOverlay.render(context.matrixStack(), context.camera()));

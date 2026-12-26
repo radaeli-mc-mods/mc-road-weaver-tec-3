@@ -47,6 +47,8 @@ abstract class AssembleSources extends DefaultTask {
     @InputFiles @PathSensitive(PathSensitivity.NONE) abstract ConfigurableFileCollection getRenameFiles()
     /** Path prefix replacements, for data folders renamed by Minecraft. */
     @Input Map<String, String> pathRenames = [:]
+    /** Paths that no layer may contribute: parent files that must not exist in this target. */
+    @Input List<String> excludes = []
     @OutputDirectory abstract DirectoryProperty getOutput()
 
     @TaskAction
@@ -68,7 +70,7 @@ abstract class AssembleSources extends DefaultTask {
             root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
                 def path = root.toPath().relativize(file.toPath()).toString().replace('\\', '/')
                 pathRenames.each { from, to -> if (path.startsWith(from)) path = to + path.substring(from.length()) }
-                if (!written.add(path)) return
+                if (excludes.contains(path) || !written.add(path)) return
                 def content = file.bytes
                 if (path.endsWith('.java') && renames) {
                     def text = new String(content, 'UTF-8')
@@ -95,6 +97,9 @@ def assembleSources = { String name, String directory, Map<String, String> pathR
         layerFiles.from(layerRoots.findAll { it.isDirectory() })
         renameFiles.from(renameTables)
         it.pathRenames = pathRenames
+        if (directory == 'main/java') {
+            excludes = (findProperty('source_excludes') ?: '').tokenize(',')*.trim()
+        }
         output = layout.buildDirectory.dir("layers/${directory}")
     }
 }
