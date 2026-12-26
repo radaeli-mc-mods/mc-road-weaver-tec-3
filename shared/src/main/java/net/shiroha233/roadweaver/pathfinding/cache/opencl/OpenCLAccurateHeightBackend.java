@@ -58,7 +58,7 @@ public final class OpenCLAccurateHeightBackend implements AccurateHeightBackend 
                 OpenCLAccurateProgramCache.getOrCompile(level, generator, randomState, runtime.deviceInfo());
         if (!state.supported()) {
             reportCpuFallback(state.unsupportedReason());
-            LOGGER.info("OpenCL 精采样不支持当前生成设置，使用 CPU: {}", state.unsupportedReason());
+            LOGGER.info("OpenCL accurate sampling does not support these generation settings, using the CPU: {}", state.unsupportedReason());
             return null;
         }
         LOGGER.info("OpenCL 精采样已启用 dimension={} device={}", level.dimension().location(), runtime.deviceName());
