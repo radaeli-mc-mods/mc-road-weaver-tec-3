@@ -22,7 +22,8 @@ pipeline.targets.each { target ->
     def minecraft = target.gameVersions[0]
     def loader = target.loaders[0]
     def targetJava = javaToolchains.launcherFor {
-        languageVersion = JavaLanguageVersion.of(target.java)
+        // Loom needs Java 21 or newer. The code still compiles with the Java of the target, through its toolchain.
+        languageVersion = JavaLanguageVersion.of(Math.max(21, target.java as int))
     }
 
     // Launch the target's wrapper with its own JDK and Gradle distribution.
