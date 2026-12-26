@@ -211,7 +211,11 @@ public class BlockCandidateWidget extends AbstractContainerEventHandler implemen
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.searchBox.mouseClicked(mouseX, mouseY, button)) return true;
+        if (this.searchBox.mouseClicked(mouseX, mouseY, button)) {
+            // Typing goes to the focused child.
+            this.setFocused(this.searchBox);
+            return true;
+        }
 
         if (button == 0) {
             int maxOffset = getMaxOffset();

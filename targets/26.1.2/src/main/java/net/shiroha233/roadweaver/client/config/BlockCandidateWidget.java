@@ -212,7 +212,11 @@ public class BlockCandidateWidget extends AbstractContainerEventHandler implemen
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (this.searchBox.mouseClicked(event, doubleClick)) return true;
+        if (this.searchBox.mouseClicked(event, doubleClick)) {
+            // Typing goes to the focused child.
+            this.setFocused(this.searchBox);
+            return true;
+        }
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
