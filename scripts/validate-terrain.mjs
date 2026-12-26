@@ -32,7 +32,6 @@ const [, minecraft, loader] = target.match(/^(.+)-(neoforge|forge|fabric)$/);
 const requested = option('scenario') ?? 'all';
 const scenarios = requested === 'all' ? Object.keys(SCENARIOS) : requested.split(',');
 const java = readFileSync(join(root, 'targets', minecraft, 'gradle.properties'), 'utf8').match(/^java_version=(\d+)/m)[1];
-// Gradle itself needs Java 17 or newer; the toolchain picks the JDK of the game.
 // Gradle and Loom need Java 21 or newer. The game itself runs on the toolchain of the target.
 const gradleJava = Math.max(21, Number(java));
 const javaHome = process.env[`JAVA_HOME_${gradleJava}`] ?? process.env[`JAVA_HOME_${gradleJava}_X64`] ?? process.env.JAVA_HOME;
