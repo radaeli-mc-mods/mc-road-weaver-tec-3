@@ -5,6 +5,7 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.shiroha233.roadweaver.config.structure.StructureDiscoveryService;
 import org.spongepowered.asm.mixin.Final;
@@ -37,7 +38,10 @@ public abstract class CreateWorldScreenInitMixin extends Screen {
             if (settings == null) return;
             RegistryAccess.Frozen registryAccess = settings.worldgenLoadContext();
             if (registryAccess == null) return;
-            StructureDiscoveryService.discoverFromRegistryAccess(registryAccess);
+            // Dimensions are not part of the worldgen load context, so the selected ones are baked here.
+            StructureDiscoveryService.discoverFromRegistries(
+                    registryAccess.registryOrThrow(Registries.STRUCTURE),
+                    settings.selectedDimensions().bake(settings.datapackDimensions()).dimensions());
         } catch (Exception e) {
             // 忽略错误，不影响正常流程
         }

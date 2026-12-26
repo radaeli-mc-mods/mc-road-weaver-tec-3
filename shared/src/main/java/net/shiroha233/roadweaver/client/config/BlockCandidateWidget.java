@@ -203,6 +203,12 @@ public class BlockCandidateWidget extends AbstractContainerEventHandler implemen
         }
     }
 
+    /** The screen only forwards the mouse wheel to widgets that report the cursor. */
+    @Override
+    public boolean isMouseOver(double mouseX, double mouseY) {
+        return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.searchBox.mouseClicked(mouseX, mouseY, button)) return true;
