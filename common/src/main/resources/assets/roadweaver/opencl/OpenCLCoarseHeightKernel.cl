@@ -29,6 +29,7 @@
 #define NODE_INTERPOLATED 24
 #define NODE_BLENDED_NOISE 25
 #define NODE_END_ISLAND 26
+#define NODE_TECTONIC_NOISE 27
 
 #define PARAM_SAMPLE_COUNT 0
 #define PARAM_MIN_Y 1
@@ -607,6 +608,13 @@ static double evaluate_node(__global const int* node_ints,
         case NODE_NOISE:
             return normal_noise(normal_ints, normal_values, perlin_ints, perlin_values, amplitudes, improved_indices,
                     improved_values, permutations, extra_a, (double)x * value_a, (double)y * value_b, (double)z * value_a);
+        case NODE_TECTONIC_NOISE: {
+            double smoother = node_values[value_base + 3];
+            double nx = smoother != 0.0 ? ((double)x + lhs) * value_a : (double)x * value_a + lhs;
+            double nz = smoother != 0.0 ? ((double)z + rhs) * value_a : (double)z * value_a + rhs;
+            return normal_noise(normal_ints, normal_values, perlin_ints, perlin_values, amplitudes, improved_indices,
+                    improved_values, permutations, extra_a, nx, 0.0, nz) * value_b + node_values[value_base + 2];
+        }
         case NODE_SHIFTED_NOISE:
             return normal_noise(normal_ints, normal_values, perlin_ints, perlin_values, amplitudes, improved_indices,
                     improved_values, permutations, extra_b,

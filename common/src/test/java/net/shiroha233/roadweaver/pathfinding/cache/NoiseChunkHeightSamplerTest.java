@@ -25,6 +25,22 @@ class NoiseChunkHeightSamplerTest {
     }
 
     @Test
+    void interruptedSamplingCancelsAndLeavesThreadCleanupToCaller() {
+        NoiseGeneratorSettings settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS)
+                .getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
+        RandomState randomState = RandomState.create(settings, registries.lookupOrThrow(Registries.NOISE), 123L);
+        var sampler = NoiseChunkHeightSampler.create(LevelHeightAccessor.create(-64, 384), settings, randomState);
+        Thread.currentThread().interrupt();
+        try {
+            org.junit.jupiter.api.Assertions.assertThrows(java.util.concurrent.CancellationException.class,
+                    () -> sampler.sampleChunk(0, 0));
+            org.junit.jupiter.api.Assertions.assertTrue(Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted();
+        }
+    }
+
+    @Test
     void sparseColumnsMatchCompleteChunkAtNegativeCoordinates() {
         NoiseGeneratorSettings settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS)
                 .getOrThrow(NoiseGeneratorSettings.OVERWORLD)

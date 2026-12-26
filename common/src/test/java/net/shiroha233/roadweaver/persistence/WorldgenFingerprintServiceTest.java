@@ -9,11 +9,16 @@ import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.DensityFunctions;
+import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class WorldgenFingerprintServiceTest {
     private static HolderLookup.Provider registries;
@@ -83,6 +88,36 @@ class WorldgenFingerprintServiceTest {
 
         assertNotEquals(baseline.namespace(), differentSeed.namespace());
         assertNotEquals(baseline.namespace(), differentSettings.namespace());
+    }
+
+    @Test
+    void nestedDirectHoldersAreSerializableWithoutChangingTheLiveGraph() {
+        NoiseGeneratorSettings original = noiseSettings(NoiseGeneratorSettings.OVERWORLD).value();
+        NoiseGeneratorSettings nested = withNestedDensity(original, 0.25);
+        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+        assertThrows(UnsupportedOperationException.class,
+                () -> NoiseGeneratorSettings.DIRECT_CODEC.encodeStart(ops, nested));
+        DensityFunction live = nested.noiseRouter().finalDensity();
+
+        WorldgenFingerprint first = fingerprint(nested);
+        assertEquals(first, fingerprint(nested));
+        assertNotEquals(first, fingerprint(withNestedDensity(original, 0.5)));
+        assertSame(live, nested.noiseRouter().finalDensity());
+    }
+
+    private static NoiseGeneratorSettings withNestedDensity(NoiseGeneratorSettings settings, double value) {
+        DensityFunction nested = new DensityFunctions.HolderHolder(Holder.direct(
+                new DensityFunctions.HolderHolder(Holder.direct(DensityFunctions.constant(value)))));
+        var router = settings.noiseRouter().mapAll(ignored -> nested);
+        return new NoiseGeneratorSettings(settings.noiseSettings(), settings.defaultBlock(), settings.defaultFluid(),
+                router, settings.surfaceRule(), settings.spawnTarget(), settings.seaLevel(),
+                settings.disableMobGeneration(), settings.aquifersEnabled(), settings.oreVeinsEnabled(),
+                settings.useLegacyRandomSource());
+    }
+
+    private static WorldgenFingerprint fingerprint(NoiseGeneratorSettings settings) {
+        return WorldgenFingerprintService.create(Level.OVERWORLD.location(), 12345L, "minecraft:noise|test",
+                registries, Holder.direct(settings), dataVersion, WorldgenFingerprintService.CURRENT_SCHEMA_VERSION);
     }
 
     private static Holder<NoiseGeneratorSettings> noiseSettings(net.minecraft.resources.ResourceKey<NoiseGeneratorSettings> key) {

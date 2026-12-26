@@ -24,6 +24,7 @@ public final class MapAccessCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        com.radaeli.roadweaver.compat.SamplingDiagnostics.register(dispatcher);
         dispatcher.register(Commands.literal("roadweaver")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("mapaccess")

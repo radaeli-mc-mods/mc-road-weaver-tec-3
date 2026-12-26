@@ -30,5 +30,6 @@ public enum DensityGraphNodeType {
     MARKER,
     INTERPOLATED,
     BLENDED_NOISE,
-    END_ISLAND
+    END_ISLAND,
+    TECTONIC_NOISE
 }

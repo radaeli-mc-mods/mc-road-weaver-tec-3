@@ -42,8 +42,9 @@ final class NoiseChunkHeightSampler {
     }
 
     static NoiseChunkHeightSampler create(ServerLevel level, NoiseBasedChunkGenerator generator, RandomState randomState) {
-        NoiseGeneratorSettings settings = generator.generatorSettings().value();
-        return create(level, settings, randomState);
+        var context = com.radaeli.roadweaver.compat.SamplingContext.capture(level, generator, randomState);
+        return new NoiseChunkHeightSampler(context.randomState(), context.settings(),
+                context.noiseSettings(), context.fluidPicker());
     }
 
     static NoiseChunkHeightSampler create(LevelHeightAccessor level,
@@ -107,6 +108,9 @@ final class NoiseChunkHeightSampler {
         try {
             outer:
             for (int cellX = 0; cellX < cellCountXZ; cellX++) {
+                if (Thread.currentThread().isInterrupted()) {
+                    throw new java.util.concurrent.CancellationException("accurate terrain sampling interrupted");
+                }
                 noiseChunk.advanceCellX(cellX);
 
                 for (int cellZ = 0; cellZ < cellCountXZ; cellZ++) {

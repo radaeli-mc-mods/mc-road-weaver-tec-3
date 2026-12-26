@@ -92,7 +92,9 @@ public final class LoadingTipsRenderer {
         if (Platform.getOptionalMod(TECTONIC_MOD_ID).isEmpty()) {
             return;
         }
-        Component warning = Component.translatable("tip.roadweaver.loading.tectonic");
+        var snapshot = net.shiroha233.roadweaver.generation.progress.InitialGenerationProgressTracker.snapshot(true);
+        if (snapshot.fallbackReason() == null || snapshot.fallbackReason().isBlank()) return;
+        Component warning = Component.translatable("tip.roadweaver.loading.tectonic_backend", snapshot.backend());
         var font = mc.font;
         int sw = mc.getWindow().getGuiScaledWidth();
         int textWidth = font.width(warning);

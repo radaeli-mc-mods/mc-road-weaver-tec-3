@@ -18,7 +18,11 @@ public final class AccurateHeightBackends {
                     return opencl;
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (RuntimeException | LinkageError failure) {
+            String reason = "accurate backend initialization failed: " + failure.getClass().getSimpleName();
+            AccurateSamplingStats.recordFallback(reason);
+            org.slf4j.LoggerFactory.getLogger("roadweaver").warn(reason, failure);
+            net.shiroha233.roadweaver.generation.progress.InitialGenerationProgressTracker.setBackend("CPU", "CPU", reason);
         }
         return cpu;
     }

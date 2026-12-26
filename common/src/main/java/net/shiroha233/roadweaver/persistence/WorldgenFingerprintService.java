@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.DensityFunctions;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -27,10 +28,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * 避免每次调用重复执行噪声设置的双重 NBT 编码与 SHA-256。
  */
 public final class WorldgenFingerprintService {
-    public static final int CURRENT_SCHEMA_VERSION = 1;
+    public static final int CURRENT_SCHEMA_VERSION = 3;
     private static final String DOMAIN = "roadweaver:worldgen_fingerprint";
 
-    private static final ConcurrentHashMap<String, WorldgenFingerprint> MEMO = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<ServerLevel, ConcurrentHashMap<Integer, WorldgenFingerprint>> MEMO = new ConcurrentHashMap<>();
 
     private WorldgenFingerprintService() {}
 
@@ -38,10 +39,14 @@ public final class WorldgenFingerprintService {
         MEMO.clear();
     }
 
+    public static void clearForLevel(ServerLevel level) {
+        MEMO.remove(level);
+    }
+
     public static WorldgenFingerprint forLevel(ServerLevel level, int schemaVersion) {
         Objects.requireNonNull(level, "level");
-        String memoKey = level.dimension().location() + "|" + schemaVersion;
-        return MEMO.computeIfAbsent(memoKey, key -> computeForLevel(level, schemaVersion));
+        return MEMO.computeIfAbsent(level, key -> new ConcurrentHashMap<>())
+                .computeIfAbsent(schemaVersion, key -> computeForLevel(level, schemaVersion));
     }
 
     public static WorldgenFingerprint forLevel(ServerLevel level) {
@@ -56,7 +61,8 @@ public final class WorldgenFingerprintService {
         return create(
                 level.dimension().location(),
                 level.getSeed(),
-                generatorIdentity(generator),
+                generatorIdentity(generator) + "|" + com.radaeli.roadweaver.compat.TectonicIdentity.capture()
+                        + "|height=" + level.getMinBuildHeight() + ":" + level.getHeight(),
                 level.registryAccess(),
                 settingsHolder,
                 SharedConstants.getCurrentVersion().getDataVersion().getVersion(),
@@ -75,14 +81,17 @@ public final class WorldgenFingerprintService {
         Objects.requireNonNull(registries, "registries");
 
         var registryNbtOps = registries.createSerializationContext(NbtOps.INSTANCE);
+        // Resolve holders in a copy: nested direct holders have no dispatch codec.
+        // Hash their actual contents, including referenced functions, rather than
+        // dropping the payload or modifying the live generator's graph.
+        NoiseGeneratorSettings settings = settingsHolder == null ? null : serializableSettings(settingsHolder.value());
         byte[] settingsIdentityBytes = settingsHolder == null
                 ? new byte[0]
-                : serialize(NoiseGeneratorSettings.CODEC.encodeStart(registryNbtOps, settingsHolder)
-                .result()
-                .orElseThrow(() -> new IllegalStateException("failed to encode noise settings identity")));
+                : settingsHolder.unwrapKey().map(key -> key.location().toString()).orElse("inline")
+                .getBytes(StandardCharsets.UTF_8);
         byte[] settingsPayloadBytes = settingsHolder == null
                 ? new byte[0]
-                : serialize(NoiseGeneratorSettings.DIRECT_CODEC.encodeStart(registryNbtOps, settingsHolder.value())
+                : serialize(NoiseGeneratorSettings.DIRECT_CODEC.encodeStart(registryNbtOps, settings)
                 .result()
                 .orElseThrow(() -> new IllegalStateException("failed to encode noise settings payload")));
 
@@ -96,6 +105,19 @@ public final class WorldgenFingerprintService {
         putBytes(hasher, settingsIdentityBytes);
         putBytes(hasher, settingsPayloadBytes);
         return new WorldgenFingerprint(hasher.hash().toString(), schemaVersion, dataVersion);
+    }
+
+    private static NoiseGeneratorSettings serializableSettings(NoiseGeneratorSettings settings) {
+        var router = settings.noiseRouter().mapAll(function -> {
+            while (function instanceof DensityFunctions.HolderHolder holder) {
+                function = holder.function().value();
+            }
+            return function;
+        });
+        return new NoiseGeneratorSettings(settings.noiseSettings(), settings.defaultBlock(), settings.defaultFluid(),
+                router, settings.surfaceRule(), settings.spawnTarget(), settings.seaLevel(),
+                settings.disableMobGeneration(), settings.aquifersEnabled(), settings.oreVeinsEnabled(),
+                settings.useLegacyRandomSource());
     }
 
     public static String generatorIdentity(ChunkGenerator generator) {

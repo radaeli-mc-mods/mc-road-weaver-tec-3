@@ -58,6 +58,9 @@ public final class FastHeightSampler {
 
     private int computeHeight(int x, int z) {
         for (int y = maxY; y >= minY; y -= cellHeight) {
+            if (Thread.currentThread().isInterrupted()) {
+                throw new java.util.concurrent.CancellationException("coarse terrain sampling interrupted");
+            }
             double density = initialDensity.compute(
                     new DensityFunction.SinglePointContext(x, y, z));
             if (density > DENSITY_THRESHOLD) return y;

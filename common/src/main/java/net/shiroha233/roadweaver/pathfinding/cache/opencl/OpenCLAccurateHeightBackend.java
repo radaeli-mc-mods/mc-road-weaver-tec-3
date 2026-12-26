@@ -49,17 +49,25 @@ public final class OpenCLAccurateHeightBackend implements AccurateHeightBackend 
         }
         OpenCLRuntime runtime = OpenCLRuntime.tryCreateAccurateGpu();
         if (runtime == null || !runtime.deviceInfo().gpu() || !runtime.deviceInfo().fp64()) {
+            reportCpuFallback(OpenCLAvailability.disabledReason() == null
+                    ? "no FP64 OpenCL GPU available" : OpenCLAvailability.disabledReason());
             return null;
         }
         RandomState randomState = level.getChunkSource().getGeneratorState().randomState();
         OpenCLAccurateProgramCache.ProgramState state =
                 OpenCLAccurateProgramCache.getOrCompile(level, generator, randomState, runtime.deviceInfo());
         if (!state.supported()) {
+            reportCpuFallback(state.unsupportedReason());
             LOGGER.info("OpenCL 精采样不支持当前生成设置，使用 CPU: {}", state.unsupportedReason());
             return null;
         }
         LOGGER.info("OpenCL 精采样已启用 dimension={} device={}", level.dimension().location(), runtime.deviceName());
         return new OpenCLAccurateHeightBackend(cpu, runtime, state);
+    }
+
+    private static void reportCpuFallback(String reason) {
+        AccurateSamplingStats.recordFallback(reason);
+        net.shiroha233.roadweaver.generation.progress.InitialGenerationProgressTracker.setBackend("CPU", "CPU", reason);
     }
 
     @Override

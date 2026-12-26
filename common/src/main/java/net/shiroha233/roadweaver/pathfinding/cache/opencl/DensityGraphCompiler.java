@@ -110,6 +110,11 @@ public final class DensityGraphCompiler {
     private int compileUncached(DensityFunction function) {
         String typeId = densityTypeId(function);
         return switch (typeId) {
+            case "tectonic:invert" -> add(new DensityGraphNode(DensityGraphNodeType.INVERT,
+                    compileNode(recordFunction(function, 0, "tectonic invert input")), -1, -1, -1, 0, 0, 0, 0));
+            case "tectonic:config_noise" -> tectonicNoise(function);
+            case "tectonic:config_constant" -> constant(function);
+            case "tectonic:config_clamp" -> compileNode(function.mapAll(f -> f));
             case "constant", "Constant" -> constant(function);
             case "blend_alpha", "BlendAlpha" -> constant(1.0D);
             case "blend_offset", "BlendOffset", "beardifier", "BeardifierMarker" -> constant(0.0D);
@@ -117,7 +122,7 @@ public final class DensityGraphCompiler {
             case "add", "mul", "min", "max" -> twoArgument(function, typeId);
             case "Ap2", "MulOrAdd" -> twoArgument(function, null);
             case "clamp", "Clamp" -> clamp(function);
-            case "clamp_to_nearest_unit", "ClampToNearestUnit" -> clampToNearestUnit(function);
+            case "clamp_to_nearest_unit", "lithostitched:clamp_to_nearest_unit", "ClampToNearestUnit" -> clampToNearestUnit(function);
             case "abs", "square", "cube", "half_negative", "quarter_negative", "squeeze" -> mapped(function, typeId);
             case "Mapped" -> mapped(function, null);
             case "y_clamped_gradient", "YClampedGradient" -> yClampedGradient(function);
@@ -147,11 +152,35 @@ public final class DensityGraphCompiler {
         try {
             ResourceLocation id = BuiltInRegistries.DENSITY_FUNCTION_TYPE.getKey(function.codec().codec());
             if (id != null) {
-                return id.getPath();
+                return id.getNamespace().equals("minecraft") ? id.getPath() : id.toString();
             }
         } catch (RuntimeException ignored) {
         }
-        return function.getClass().getSimpleName();
+        String name = function.getClass().getName();
+        // Exact optional implementation names also support unregistered test graphs.
+        return switch (name) {
+            case "dev.worldgen.tectonic.worldgen.densityfunction.Invert" -> "tectonic:invert";
+            case "dev.worldgen.tectonic.worldgen.densityfunction.ConfigNoise" -> "tectonic:config_noise";
+            case "dev.worldgen.tectonic.worldgen.densityfunction.ConfigConstant" -> "tectonic:config_constant";
+            case "dev.worldgen.tectonic.worldgen.densityfunction.ConfigClamp" -> "tectonic:config_clamp";
+            default -> name.startsWith("net.minecraft.") ? function.getClass().getSimpleName() : name;
+        };
+    }
+
+    private int tectonicNoise(DensityFunction function) {
+        int noise = normalNoiseIndex(DensityGraphReflection.readRecord(function, 0));
+        int shiftX = compileNode(recordFunction(function, 1, "tectonic noise shiftX"));
+        int shiftZ = compileNode(recordFunction(function, 2, "tectonic noise shiftZ"));
+        double scale = DensityGraphReflection.readRecordDouble(function, 3, Double.NaN);
+        double multiplier = DensityGraphReflection.readRecordDouble(function, 4, Double.NaN);
+        double offset = DensityGraphReflection.readRecordDouble(function, 5, Double.NaN);
+        Object smoother = DensityGraphReflection.readRecord(function, 6);
+        if (!Double.isFinite(scale) || !Double.isFinite(multiplier) || !Double.isFinite(offset)
+                || !(smoother instanceof Boolean)) {
+            throw new UnsupportedDensityGraphException("tectonic noise has unknown parameters");
+        }
+        return add(new DensityGraphNode(DensityGraphNodeType.TECTONIC_NOISE, shiftX, shiftZ,
+                noise, -1, scale, multiplier, offset, Boolean.TRUE.equals(smoother) ? 1 : 0));
     }
 
     private int constant(DensityFunction function) {

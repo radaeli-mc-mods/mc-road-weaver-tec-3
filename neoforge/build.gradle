@@ -16,6 +16,9 @@ loom {
             runDir "run/client"
             vmArgs "-Dneoforge.enabledGameTestNamespace=roadweaver"
             programArgs "--username", "Player1"
+            if (project.findProperty('terrainClientSmoke') == 'true') {
+                runDir '../build/terrain-validation/client'
+            }
         }
         server {
             server()
@@ -24,6 +27,17 @@ loom {
             vmArgs "-Dneoforge.enabledGameTestNamespace=roadweaver",
                    "-Xmx2G",
                    "-XX:+UseG1GC"
+            if (project.findProperty('terrainValidation') == 'true') {
+                runDir "../build/terrain-validation/${project.findProperty('terrainScenario') ?: 'default'}"
+                vmArgs '-Droadweaver.validateTerrain=true'
+                if (project.findProperty('terrainScenario') == 'config-change') {
+                    vmArgs '-Droadweaver.expectReopenedRoad=true'
+                }
+                if (project.hasProperty('baselineRoadweaverJar')) {
+                    vmArgs "-Droadweaver.baselineJar=${project.property('baselineRoadweaverJar')}"
+                }
+                programArgs '--nogui'
+            }
         }
     }
 }
@@ -146,10 +160,10 @@ tasks.named('processResources', ProcessResources).configure {
         neoforge_version: project.neoforge_version,
         neoforge_version_range: '[21.1,)',
         loader_version_range: '[4,)',
-        mod_id: 'roadweaver',
-        mod_name: 'RoadWeaver',
+        mod_id: 'roadweaver-tec3',
+        mod_name: 'RoadWeaver - Tec3',
         mod_version: project.version,
-        mod_authors: 'shiroha233',
+        mod_authors: ['shiroha233','radaeli'],
         mod_description: 'Automatically generates roads between structures'
     ]
 
@@ -161,6 +175,19 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 dependencies {
+    if (project.hasProperty('tectonicRuntimeJar')) {
+        modRuntimeOnly files(project.property('tectonicRuntimeJar'))
+        modRuntimeOnly files(project.property('apollibRuntimeJar'))
+        modRuntimeOnly files(project.property('lithostitchedRuntimeJar'))
+        // Loom dev launches do not expose Apollib's nested library automatically.
+        forgeRuntimeLibrary('de.marhali:json5-java:3.0.0') { transitive = false }
+        runtimeOnly 'de.marhali:json5-java:3.0.0'
+    }
+    if (project.findProperty('terrainValidation') == 'true') {
+        runtimeOnly 'org.lwjgl:lwjgl:3.3.3'
+        runtimeOnly 'org.lwjgl:lwjgl:3.3.3:natives-windows'
+        forgeRuntimeLibrary('org.lwjgl:lwjgl:3.3.3') { transitive = false }
+    }
     // Common 模块 - 添加源代码到编译路径
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
     shadowCommon(project(path: ":common", configuration: "transformProductionNeoForge")) { transitive false }
@@ -184,7 +211,9 @@ dependencies {
     
     // DynamicTrees - 可选依赖，用于 Mixin 兼容
     modCompileOnly "maven.modrinth:vdjF5PL5:${project.dynamictrees_version}"
-    modRuntimeOnly "maven.modrinth:vdjF5PL5:${project.dynamictrees_version}"
+    if (project.findProperty('terrainValidation') != 'true') {
+        modRuntimeOnly "maven.modrinth:vdjF5PL5:${project.dynamictrees_version}"
+    }
 
     // Touhou Little Maid (车万女仆)
     if (project.findProperty("enableTouhouLittleMaidRuntime") == "true") {
@@ -221,6 +250,9 @@ components.java {
 sourceSets {
 	main {
 		java {
+            if (project.findProperty('terrainValidation') == 'true') {
+                srcDir 'src/validation/java'
+            }
 			// Avoid JPMS split-package: keep top-level network package only in common
 		}
 		resources {

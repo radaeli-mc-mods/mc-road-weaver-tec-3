@@ -12,6 +12,10 @@ dependencies {
     compileOnly("org.lwjgl:lwjgl-opencl:3.3.3")
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.0")
+    // Optional local reference artifact; never embedded in the published mod.
+    if (project.hasProperty('tectonicTestJar')) {
+        testRuntimeOnly files(project.property('tectonicTestJar'))
+    }
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testRuntimeOnly("org.lwjgl:lwjgl:3.3.3")
     testRuntimeOnly("org.lwjgl:lwjgl-opencl:3.3.3")

@@ -109,6 +109,8 @@ public final class CacheManager {
     public static void onDimensionUnload(ServerLevel level) {
         if (level == null) return;
 
+        WorldgenFingerprintService.clearForLevel(level);
+
         try {
             StructureFileStorage.flush(level);
         } catch (Exception e) {

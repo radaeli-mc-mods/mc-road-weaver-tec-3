@@ -25,7 +25,9 @@ public final class ServerMapTilePathResolver {
     }
 
     public static Path dimensionRoot(ServerLevel level) {
-        return mapRoot(level).resolve(dimensionKey(level.dimension().location()));
+        return mapRoot(level).resolve(dimensionKey(level.dimension().location()))
+                .resolve("worldgen")
+                .resolve(net.shiroha233.roadweaver.persistence.WorldgenFingerprintService.forLevel(level).namespace());
     }
 
     public static Path layerRoot(ServerLevel level, MapTileLayer layer) {

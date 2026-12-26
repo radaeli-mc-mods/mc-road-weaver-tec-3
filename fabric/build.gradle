@@ -113,3 +113,4 @@ sourceSets {
 		}
 	}
 }
+loom.mixin.defaultRefmapName = 'roadweaver-fabric-refmap.json'

@@ -41,6 +41,7 @@ final class OpenCLAccurateProgram implements AutoCloseable {
     private final PositionalRandomFactory aquiferRandom;
     private final boolean aquifersEnabled;
     private final int seaLevel;
+    private final com.radaeli.roadweaver.compat.FluidPickerProfile fluids;
     private final int defaultFluidKind;
     private final int defaultBlockMask;
     private final int defaultFluidMask;
@@ -55,13 +56,15 @@ final class OpenCLAccurateProgram implements AutoCloseable {
                                   NoiseGeneratorSettings settings,
                                   int defaultBlockMask,
                                   int defaultFluidMask,
-                                  int lavaMask) {
+                                  int lavaMask,
+                                  com.radaeli.roadweaver.compat.FluidPickerProfile fluids) {
         this.graph = graph;
         this.payload = OpenCLDensityProgramPayload.from(graph);
         this.noiseSettings = noiseSettings;
         this.aquiferRandom = aquiferRandom;
         this.aquifersEnabled = settings.isAquifersEnabled();
         this.seaLevel = settings.seaLevel();
+        this.fluids = fluids;
         this.defaultFluidKind = HeightmapMaterialClassifier.fluidKind(settings.defaultFluid());
         this.defaultBlockMask = defaultBlockMask;
         this.defaultFluidMask = defaultFluidMask;
@@ -69,12 +72,26 @@ final class OpenCLAccurateProgram implements AutoCloseable {
     }
 
     static CompileResult compile(ServerLevel level, NoiseBasedChunkGenerator generator, RandomState randomState) {
-        return compile(level, generator.generatorSettings().value(), randomState);
+        try {
+            var context = com.radaeli.roadweaver.compat.SamplingContext.capture(level, generator, randomState);
+            var fluids = com.radaeli.roadweaver.compat.FluidPickerProfile.capture(
+                    context.fluidPicker(), context.settings(), context.noiseSettings());
+            return compile(level, context.settings(), randomState, fluids);
+        } catch (RuntimeException failure) {
+            return CompileResult.unsupported("generator fluid model unavailable: " + failure.getMessage());
+        }
     }
 
     static CompileResult compile(LevelHeightAccessor level,
                                  NoiseGeneratorSettings settings,
                                  RandomState randomState) {
+        return compile(level, settings, randomState,
+                new com.radaeli.roadweaver.compat.FluidPickerProfile(-54, Math.min(-54, settings.seaLevel())));
+    }
+
+    private static CompileResult compile(LevelHeightAccessor level, NoiseGeneratorSettings settings,
+                                          RandomState randomState,
+                                          com.radaeli.roadweaver.compat.FluidPickerProfile fluids) {
         try {
             int defaultBlockMask = HeightmapMaterialClassifier.mask(settings.defaultBlock());
             if (defaultBlockMask != HeightmapMaterialClassifier.REQUIRED_SOLID_MASK) {
@@ -107,7 +124,7 @@ final class OpenCLAccurateProgram implements AutoCloseable {
                     settings,
                     defaultBlockMask,
                     HeightmapMaterialClassifier.mask(settings.defaultFluid()),
-                    HeightmapMaterialClassifier.mask(Blocks.LAVA.defaultBlockState())));
+                    HeightmapMaterialClassifier.mask(Blocks.LAVA.defaultBlockState()), fluids));
         } catch (Throwable failure) {
             return CompileResult.unsupported("accurate OpenCL program compile failed: "
                     + failure.getClass().getSimpleName()
@@ -593,8 +610,8 @@ final class OpenCLAccurateProgram implements AutoCloseable {
                 aquiferPlan.minGridY(),
                 aquifersEnabled ? 1 : 0,
                 seaLevel,
-                -54,
-                Math.min(-54, seaLevel),
+                fluids.lavaLevel(),
+                fluids.lavaThreshold(),
                 DimensionType.WAY_BELOW_MIN_Y,
                 defaultFluidKind,
                 defaultBlockMask,

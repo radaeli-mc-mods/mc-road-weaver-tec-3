@@ -12,6 +12,9 @@ license = "MIT"
 [[mixins]]
     config = "roadweaver.mixins.json"
 
+[[mixins]]
+    config = "roadweaver.sampling.mixins.json"
+
 [[dependencies.roadweaver]]
     modId = "neoforge"
     type = "required"

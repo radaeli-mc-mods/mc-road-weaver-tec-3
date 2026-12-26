@@ -50,10 +50,8 @@ public final class CoarseTerrainTileFileStorage {
 
     private static CoarseTerrainTile readFile(ServerLevel level, CoarseTerrainTileKey key) {
         Path file = tilePath(level, key);
-        if (!Files.exists(file)) {
-            file = legacyTilePath(level, key);
-            if (!Files.exists(file)) return null;
-        }
+        // Old paths have no worldgen identity and cannot safely seed the new cache.
+        if (!Files.exists(file)) return null;
         try {
             byte[] data = Files.readAllBytes(file);
             CoarseTerrainTile tile = decode(key, data);
@@ -68,15 +66,8 @@ public final class CoarseTerrainTileFileStorage {
 
     private static Path tilePath(ServerLevel level, CoarseTerrainTileKey key) {
         return FileStoragePathResolver.categoryRoot(level, CATEGORY)
+                .resolve(net.shiroha233.roadweaver.persistence.WorldgenFingerprintService.forLevel(level).namespace())
                 .resolve(Integer.toString(key.schemaVersion()))
-                .resolve(Integer.toString(key.tileSizeChunks()))
-                .resolve(Integer.toString(key.step()))
-                .resolve(Integer.toString(key.tileX()))
-                .resolve(key.tileZ() + ".bin");
-    }
-
-    private static Path legacyTilePath(ServerLevel level, CoarseTerrainTileKey key) {
-        return FileStoragePathResolver.categoryRoot(level, CATEGORY)
                 .resolve(Integer.toString(key.tileSizeChunks()))
                 .resolve(Integer.toString(key.step()))
                 .resolve(Integer.toString(key.tileX()))

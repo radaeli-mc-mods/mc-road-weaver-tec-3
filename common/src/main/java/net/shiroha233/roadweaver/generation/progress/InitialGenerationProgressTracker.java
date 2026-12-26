@@ -18,6 +18,7 @@ public final class InitialGenerationProgressTracker {
 
     private static final AtomicReference<InitialGenerationStage> STAGE = new AtomicReference<>(InitialGenerationStage.FINISHED);
     private static final AtomicLong STARTED_AT = new AtomicLong(0L);
+    private static final AtomicLong STAGE_STARTED_AT = new AtomicLong(System.nanoTime());
     private static final AtomicInteger OVERALL_PERCENT_FLOOR = new AtomicInteger();
 
     private static final AtomicInteger CONNECTIONS_TOTAL = new AtomicInteger();
@@ -55,6 +56,7 @@ public final class InitialGenerationProgressTracker {
     private static final AtomicInteger ACTIVE_WORKERS = new AtomicInteger();
 
     public static void reset() {
+        STAGE_STARTED_AT.set(System.nanoTime());
         STARTED_AT.set(System.currentTimeMillis());
         STAGE.set(InitialGenerationStage.PLANNING);
         OVERALL_PERCENT_FLOOR.set(0);
@@ -98,7 +100,14 @@ public final class InitialGenerationProgressTracker {
 
     public static void enterStage(InitialGenerationStage stage, String operation) {
         if (stage == null) return;
-        STAGE.set(stage);
+        InitialGenerationStage previous = STAGE.getAndSet(stage);
+        if (previous != stage) {
+            long now = System.nanoTime();
+            long elapsed = now - STAGE_STARTED_AT.getAndSet(now);
+            org.slf4j.LoggerFactory.getLogger("roadweaver").info(
+                    "Terrain planning stage={} elapsedMs={} next={} backend={} fallback={}",
+                    previous, elapsed / 1_000_000L, stage, BACKEND.get(), FALLBACK_REASON.get());
+        }
         if (operation != null && !operation.isBlank()) {
             CURRENT_OPERATION.set(operation);
         }
@@ -216,9 +225,7 @@ public final class InitialGenerationProgressTracker {
         if (deviceName != null && !deviceName.isBlank()) {
             DEVICE_NAME.set(deviceName);
         }
-        if (fallbackReason != null && !fallbackReason.isBlank()) {
-            FALLBACK_REASON.set(fallbackReason);
-        }
+        FALLBACK_REASON.set(fallbackReason == null ? "" : fallbackReason);
     }
 
     public static InitialGenerationProgressSnapshot snapshot(boolean active) {

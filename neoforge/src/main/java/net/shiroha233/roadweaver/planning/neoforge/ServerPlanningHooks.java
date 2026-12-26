@@ -60,6 +60,8 @@ public final class ServerPlanningHooks {
         StructureDiscoveryService.discoverFromLevel(overworld);
         RoadGenerationService.onServerStarted();
 
+        if (Boolean.getBoolean("roadweaver.validateTerrain")) return;
+
         if (event.getServer().isDedicatedServer()) {
             if (InitialGenManager.shouldRunInitialGeneration(overworld)) {
                 RoadPlanningService.initialPlanAsync(overworld);

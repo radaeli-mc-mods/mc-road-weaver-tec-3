@@ -43,7 +43,8 @@ logs/
 *.ipr
 
 
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 *.code-workspace
 
 
