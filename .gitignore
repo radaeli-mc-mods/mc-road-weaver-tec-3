@@ -90,10 +90,11 @@ doc/FIX.md
 /.gradle-user-home
 /.kiro
 AGENT.md
-/tools
+
 /minecraft-sources
 /.gradle-temp
 CONTEXT.md
 
 /runs/
 /targets/*/.gradle/
+runs/

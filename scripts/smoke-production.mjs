@@ -17,7 +17,7 @@ const windows = process.platform === 'win32';
 const server = join(root, 'build/production-server', target);
 
 const prepared = spawnSync(windows ? 'cmd.exe' : 'sh', [...(windows ? ['/d', '/c', '.\\gradlew.bat'] : ['./gradlew']),
-  `:${loader}:prepareProductionServer`, '-q', '--console=plain'], { cwd: join(root, 'targets', minecraft), encoding: 'utf8' });
+  `:${loader}:prepareProductionServer`, '-q', '--console=plain'], { cwd: join(root, 'targets', minecraft), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); // the Forge installer prints over 1 MB
 if (prepared.status !== 0) {
   console.error(`${prepared.stdout}\n${prepared.stderr}`);
   process.exit(1);
@@ -66,7 +66,8 @@ child.on('close', code => {
   const files = existsSync(world) ? readdirSync(world, { recursive: true }).map(file => file.replaceAll('\\', '/')) : [];
   const roads = files.filter(file => /roads\/minecraft_overworld\/roads\/[^/]+$/.test(file)).length;
   // NeoForge and Forge servers have no LWJGL, so falling back to the CPU is expected there.
-  const problems = log.split('\n').filter(line => !line.includes('org/lwjgl')).filter(line => /\/(ERROR|FATAL)\]|Mixin apply.*failed|NoClassDefFoundError|NoSuchMethodError/.test(line));
+  // Netty logs its missing Linux and macOS transports on Windows with or without this mod.
+  const problems = log.split('\n').filter(line => !/org[\/.]lwjgl|shaded\.lwjgl|io\.netty\.channel\.(epoll|kqueue)\.Native/.test(line)).filter(line => /\/(ERROR|FATAL)\]|Mixin apply.*failed|NoClassDefFoundError|NoSuchMethodError/.test(line));
   const passed = code === 0 && /Done \(/.test(log) && roads > 0 && problems.length === 0;
   console.log(`${target} production: ${passed ? 'PASS' : 'FAIL'} exit=${code} roads=${roads} errors=${problems.length}`);
   console.log(log.split('\n').filter(line => /roadweaver/i.test(line)).slice(-12).join('\n'));

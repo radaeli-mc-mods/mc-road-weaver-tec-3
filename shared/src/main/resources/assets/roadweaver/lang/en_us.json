@@ -37,6 +37,7 @@
   "command.roadweaver.mapaccess.info.allowed.none": "Extra allowed players: none",
   "command.roadweaver.mapaccess.info.allowed.list": "Extra allowed players: %s",
   "key.categories.roadweaver": "RoadWeaver",
+  "key.category.roadweaver.main": "RoadWeaver",
   "key.roadweaver.open_map": "Open Map",
   "key.roadweaver.debug_raw_paths": "Show Raw Path Nodes (Debug)",
   "config.roadweaver.debug_raw_paths": "Capture Raw Paths (Debug)",

@@ -13,6 +13,21 @@ configurations {
     embeddedNatives
 }
 
+if (!obfuscated) {
+    // Minecraft 26.1 asks for Mojang rebuilds of some LWJGL modules (3.4.1-mojang-x), which the Maven Central only rule
+    // for org.lwjgl cannot resolve. Development uses the release they were built from.
+    configurations.configureEach {
+        resolutionStrategy.eachDependency {
+            if (requested.group == 'org.lwjgl' && requested.version.contains('-mojang-')) {
+                useVersion requested.version.substring(0, requested.version.indexOf('-mojang-'))
+            }
+        }
+    }
+}
+
+// Loom run configurations have their own minecraftVersion property, which would win inside the loom block.
+def runName = "fabric-${minecraftVersion}"
+
 loom {
     if (obfuscated) {
         mixin {
@@ -24,12 +39,12 @@ loom {
         client {
             client()
             setConfigName('Fabric Client')
-            runDir "../../../runs/fabric-${minecraftVersion}"
+            runDir "../../../runs/${runName}"
         }
         server {
             server()
             setConfigName('Fabric Server')
-            runDir validation.enabled ? projectDir.toPath().relativize(validation.directory.toPath()).toString() : "../../../runs/fabric-${minecraftVersion}-server"
+            runDir validation.enabled ? projectDir.toPath().relativize(validation.directory.toPath()).toString() : "../../../runs/${runName}-server"
             validation.jvmArgs.each { vmArg it }
         }
     }
@@ -59,6 +74,26 @@ dependencies {
 
     // Loom drops the JARs nested in development mods, so their plain libraries are listed with full coordinates.
     validation.mods.each { add it.startsWith('maven.modrinth:') ? modRuntimeOnlyName : 'runtimeOnly', it }
+}
+
+// The Tectonic integration tests use the real density functions, remapped like any development mod.
+if (obfuscated) loom.createRemapConfigurations(sourceSets.test)
+dependencies {
+    validation.tectonic.each {
+        add it.startsWith('maven.modrinth:') && obfuscated ? 'modTestRuntimeOnly' : 'testRuntimeOnly', it
+    }
+}
+
+// Loom keeps LWJGL off development servers. The production JAR brings it, so the development server gets it too and
+// the validation server can compare the GPU with the CPU.
+configurations {
+    serverLwjgl
+}
+dependencies {
+    serverLwjgl("org.lwjgl:lwjgl:${property('lwjgl_version')}") { transitive = false }
+}
+tasks.named('runServer') {
+    classpath(configurations.serverLwjgl, configurations.embeddedNatives)
 }
 
 tasks.named('jar', Jar) {
