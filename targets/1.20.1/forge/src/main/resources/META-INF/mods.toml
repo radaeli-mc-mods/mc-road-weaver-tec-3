@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "${mod_license}"
+
+[[mods]]
+    modId = "roadweaver"
+    version = "${version}"
+    displayName = "${mod_name}"
+    authors = "${mod_authors}"
+    description = "${mod_description}"
+
+[[dependencies.roadweaver]]
+    modId = "forge"
+    mandatory = true
+    versionRange = "[${loader_minimum},)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.roadweaver]]
+    modId = "minecraft"
+    mandatory = true
+    versionRange = "[${minecraft_version}]"
+    ordering = "NONE"
+    side = "BOTH"

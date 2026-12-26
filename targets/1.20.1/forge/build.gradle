@@ -1,0 +1,187 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+    id 'com.gradleup.shadow' version '9.3.1'
+}
+
+apply from: rootProject.file('../../gradle/target-conventions.gradle')
+apply from: rootProject.file('../../gradle/validation-run.gradle')
+apply from: rootProject.file('../../gradle/production-server.gradle')
+
+def validation = ext.validation
+
+configurations {
+    embeddedOpenCl
+}
+
+def forgeCoordinate = "${minecraftVersion}-${property('forge_version')}".toString()
+
+legacyForge {
+    setVersion(forgeCoordinate)
+
+    mods {
+        "${modId}" { sourceSet sourceSets.main }
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = new File(repoRoot, "runs/forge-${minecraftVersion}")
+        }
+        server {
+            server()
+            gameDirectory = validation.enabled ? validation.directory : new File(repoRoot, "runs/forge-${minecraftVersion}-server")
+            programArgument '--nogui'
+            validation.jvmArgs.each { jvmArgument it }
+        }
+    }
+
+    // The tests run on plain JUnit against the game classes; FML has no unit test support on this version.
+    addModdingDependenciesTo(sourceSets.test)
+}
+
+def refmap = mixin.add(sourceSets.main, 'roadweaver.refmap.json')
+mixin {
+    config 'roadweaver.mixins.json'
+    config 'roadweaver.sampling.mixins.json'
+}
+
+// Test dependencies that are production mods have to be remapped to the development names.
+def modTestRuntimeOnly = obfuscation.createRemappingConfiguration(configurations.testRuntimeOnly)
+
+/**
+ * Tectonic ships no mixin refmap: its mixin annotations hold the obfuscated names, which the remapping of development
+ * mods leaves alone. The validation server gets copies in which those names are translated.
+ */
+abstract class NameMixinTargets extends DefaultTask {
+    @InputFiles abstract ConfigurableFileCollection getJars()
+    @InputFile abstract RegularFileProperty getMappings()
+    @OutputDirectory abstract DirectoryProperty getOutput()
+
+    @TaskAction
+    void run() {
+        def names = [:]
+        mappings.get().asFile.eachLine { line ->
+            def parts = line.split(' ')
+            if (parts[0] != 'MD:' && parts[0] != 'FD:') return
+            def from = parts[1].substring(parts[1].lastIndexOf('/') + 1)
+            def to = parts[parts[0] == 'MD:' ? 3 : 2]
+            if (from ==~ /[mf]_\d+_/) names[from] = to.substring(to.lastIndexOf('/') + 1)
+        }
+        def directory = output.get().asFile
+        directory.listFiles()?.each { it.delete() }
+        jars.files.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                new java.util.zip.ZipOutputStream(new File(directory, jar.name).newOutputStream()).withCloseable { out ->
+                    zip.entries().each { entry ->
+                        def bytes = zip.getInputStream(entry).bytes
+                        if (entry.name.endsWith('.class') && entry.name.contains('/mixin/')) bytes = rename(bytes, names)
+                        out.putNextEntry(new java.util.zip.ZipEntry(entry.name))
+                        out.write(bytes)
+                        out.closeEntry()
+                    }
+                }
+            }
+        }
+    }
+
+    /** Rewrites the text constants of a class file; everything after the constant pool is copied. */
+    static byte[] rename(byte[] bytes, Map names) {
+        def input = new DataInputStream(new ByteArrayInputStream(bytes))
+        def result = new ByteArrayOutputStream()
+        def out = new DataOutputStream(result)
+        out.writeInt(input.readInt())
+        out.writeInt(input.readInt())
+        int count = input.readUnsignedShort()
+        out.writeShort(count)
+        for (int i = 1; i < count; i++) {
+            int tag = input.readUnsignedByte()
+            out.writeByte(tag)
+            if (tag == 1) {
+                out.writeUTF(input.readUTF().replaceAll(/[mf]_\d+_/) { names.getOrDefault(it, it) })
+                continue
+            }
+            def data = new byte[tag in [5, 6] ? 8 : tag in [7, 8, 16, 19, 20] ? 2 : tag == 15 ? 3 : 4]
+            input.readFully(data)
+            out.write(data)
+            if (tag in [5, 6]) i++
+        }
+        out.write(input.readAllBytes())
+        out.flush()
+        return result.toByteArray()
+    }
+}
+
+def devMods = configurations.create('devMods')
+def modDevMods = obfuscation.createRemappingConfiguration(devMods)
+def nameMixinTargets = tasks.register('nameMixinTargets', NameMixinTargets) {
+    dependsOn 'createMinecraftArtifacts'
+    jars.from(devMods)
+    mappings = layout.buildDirectory.file('moddev/artifacts/intermediateToNamed.srg')
+    output = layout.buildDirectory.dir('devMods')
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    modImplementation "me.shedaniel.cloth:cloth-config-forge:${property('cloth_config_version')}"
+    jarJar "me.shedaniel.cloth:cloth-config-forge:${property('cloth_config_version')}"
+
+    // The client reuses Minecraft's LWJGL. The binding is relocated, so it cannot clash with another mod's copy.
+    def lwjgl = property('lwjgl_version')
+    def openCl = "org.lwjgl:lwjgl-opencl:${lwjgl}"
+    implementation(openCl) { transitive = false }
+    additionalRuntimeClasspath(openCl) { transitive = false }
+    embeddedOpenCl(openCl) { transitive = false }
+    // Development servers have no LWJGL. Adding it lets them check the GPU results as well.
+    def system = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+    def natives = system.contains('win') ? 'windows' : system.contains('mac') ? 'macos-arm64' : 'linux'
+    serverAdditionalRuntimeClasspath("org.lwjgl:lwjgl:${lwjgl}") { transitive = false }
+    serverAdditionalRuntimeClasspath("org.lwjgl:lwjgl:${lwjgl}:natives-${natives}") { transitive = false }
+
+    validation.mods.each { add modDevMods.name, it }
+    if (validation.mods) runtimeOnly files(nameMixinTargets.map { it.output.get().asFileTree.files })
+    // The unit tests check the density functions of the real Tectonic.
+    validation.tectonic.each { add modTestRuntimeOnly.name, it }
+    // ForgeGameBootstrap starts the registries for the tests.
+    testImplementation 'org.junit.platform:junit-platform-launcher'
+}
+
+// Forge 47 finds the mixin configurations through the manifest.
+def mixinManifest = ['MixinConfigs': 'roadweaver.mixins.json,roadweaver.sampling.mixins.json']
+
+// Loom writes the reference map name into the configurations for Fabric; on Forge it is added here.
+tasks.named('processResources') {
+    filesMatching(['roadweaver.mixins.json', 'roadweaver.sampling.mixins.json']) {
+        filter { String line -> line == '{' ? '{\n  "refmap": "roadweaver.refmap.json",' : line }
+    }
+}
+
+tasks.named('jar', Jar) {
+    archiveClassifier = 'slim'
+    manifest.attributes(mixinManifest)
+}
+
+// Holds the mod and the relocated OpenCL binding.
+tasks.named('shadowJar') {
+    archiveClassifier = 'shaded'
+    configurations = [project.configurations.embeddedOpenCl]
+    relocate 'org.lwjgl.opencl', 'net.shiroha233.roadweaver.shaded.lwjgl.opencl'
+    exclude 'module-info.class', 'META-INF/versions/**', 'META-INF/maven/**', 'META-INF/INDEX.LIST'
+    dependsOn 'compileJava'
+    from refmap
+}
+
+// Players run Forge with SRG names, so the shaded JAR is reobfuscated.
+def reobfShadowJar = obfuscation.reobfuscate(tasks.named('shadowJar'), sourceSets.main)
+
+// Shadow would unpack nested JARs, so Cloth Config is added in a second step.
+tasks.register('productionJar', Jar) {
+    group = 'build'
+    description = 'Builds the JAR that players install'
+    from(zipTree(reobfShadowJar.flatMap { it.archiveFile })) { exclude 'META-INF/MANIFEST.MF' }
+    from tasks.named('jarJar')
+    manifest.attributes(mixinManifest)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.named('assemble') { dependsOn 'productionJar' }
