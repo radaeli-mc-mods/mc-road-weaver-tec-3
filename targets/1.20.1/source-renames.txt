@@ -1,0 +1,47 @@
+# Minecraft 1.20.1 names. Networking stand-ins live in net.shiroha233.roadweaver.network.
+# Fully qualified uses come first, so that `new` lands before the package.
+net.minecraft.resources.ResourceLocation.fromNamespaceAndPath( => new net.minecraft.resources.ResourceLocation(
+net.minecraft.resources.ResourceLocation.parse( => new net.minecraft.resources.ResourceLocation(
+net.minecraft.resources.ResourceLocation.withDefaultNamespace( => new net.minecraft.resources.ResourceLocation(
+ResourceLocation.fromNamespaceAndPath( => new ResourceLocation(
+ResourceLocation.parse( => new ResourceLocation(
+ResourceLocation.withDefaultNamespace( => new ResourceLocation(
+net.minecraft.world.level.chunk.status.ChunkStatus => net.minecraft.world.level.chunk.ChunkStatus
+net.minecraft.network.protocol.common.custom.CustomPacketPayload => net.shiroha233.roadweaver.network.CustomPacketPayload
+net.minecraft.network.codec.StreamCodec => net.shiroha233.roadweaver.network.StreamCodec
+net.minecraft.network.codec.ByteBufCodecs => net.shiroha233.roadweaver.network.ByteBufCodecs
+BlockPos.STREAM_CODEC => net.shiroha233.roadweaver.network.ByteBufCodecs.BLOCK_POS
+# Codecs: 1.20.1 structure types and registries take the older types.
+() -> RoadsideStructure.CODEC => () -> RoadsideStructure.CODEC.codec()
+() -> RoadsideVillageStructure.CODEC => () -> RoadsideVillageStructure.CODEC.codec()
+() -> SpawnCabinStructure.CODEC => () -> SpawnCabinStructure.CODEC.codec()
+() -> BridgeTemplateStructure.CODEC => () -> BridgeTemplateStructure.CODEC.codec()
+registries.createSerializationContext(NbtOps.INSTANCE) => net.minecraft.resources.RegistryOps.create(NbtOps.INSTANCE, registries)
+NbtIo.writeAnyTag(tag, out); => out.writeByte(tag.getId()); if (tag.getId() != 0) tag.write(out);
+# Structures and loot tables.
+structureRegistry.getHolder(rl) => structureRegistry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, rl))
+checker.checkStart(chunkPos, structure, placement, false) => checker.checkStart(chunkPos, structure, false)
+ResourceKey<LootTable> lootTableKey = ResourceKey.create(Registries.LOOT_TABLE, lootTable); => net.minecraft.resources.ResourceLocation lootTableKey = lootTable;
+ResourceKey<LootTable> lootTableKey = ResourceKey.create(Registries.LOOT_TABLE, config.lootTable()); => net.minecraft.resources.ResourceLocation lootTableKey = config.lootTable();
+# Client.
+this.renderBackground(g, mouseX, mouseY, partialTick) => this.renderBackground(g)
+this.renderBackground(graphics, mouseX, mouseY, partialTick) => this.renderBackground(graphics)
+public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) => public boolean mouseScrolled(double mouseX, double mouseY, double scrollY)
+super.mouseScrolled(mouseX, mouseY, scrollX, scrollY) => super.mouseScrolled(mouseX, mouseY, scrollY)
+vertices.addVertex( => vertices.vertex(
+.setColor(r, g, b, 255).setNormal(pose.last(), dx / length, dy / length, dz / length); => .color(r, g, b, 255).normal(pose.last().normal(), dx / length, dy / length, dz / length).endVertex();
+mc.player.getSkin().texture() => mc.player.getSkinTextureLocation()
+# Spawning and jigsaw pieces.
+MobSpawnType.STRUCTURE, null); => MobSpawnType.STRUCTURE, null, null);
+new PoolElementStructurePiece( => net.shiroha233.roadweaver.structures.precompute.PoolPieces.create(
+JigsawStructure.DEFAULT_LIQUID_SETTINGS => (Object) null
+# Terrain validation.
+actual.getPersistedStatus() => actual.getStatus()
+# Tests use Java 21 list methods.
+connections.getFirst() => connections.get(0)
+keys.getFirst() => keys.get(0)
+program.interpolatedNodes().getFirst() => program.interpolatedNodes().get(0)
+segments.getFirst() => segments.get(0)
+segments.getLast() => segments.get(segments.size() - 1)
+# Tectonic 3.0.17.
+Object smoother = DensityGraphReflection.readRecord(function, 6); => Object smoother = TectonicNoiseSmoother.read(function);
