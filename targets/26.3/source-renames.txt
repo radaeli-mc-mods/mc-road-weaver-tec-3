@@ -1,0 +1,72 @@
+# Pure API renames from 26.2 to 26.3. One "from => to" per line.
+# Input moved from GLFW to SDL: keys are SDL scancodes and the mouse buttons start at 1.
+import org.lwjgl.glfw.GLFW; => 
+InputConstants.Type.KEYSYM => InputConstants.Type.KEYBOARD
+GLFW.GLFW_KEY_H => com.mojang.blaze3d.platform.InputConstants.KEY_H
+GLFW.GLFW_KEY_F9 => com.mojang.blaze3d.platform.InputConstants.KEY_F9
+GLFW.GLFW_KEY_W => com.mojang.blaze3d.platform.InputConstants.KEY_W
+GLFW.GLFW_KEY_A => com.mojang.blaze3d.platform.InputConstants.KEY_A
+GLFW.GLFW_KEY_S => com.mojang.blaze3d.platform.InputConstants.KEY_S
+GLFW.GLFW_KEY_D => com.mojang.blaze3d.platform.InputConstants.KEY_D
+GLFW.GLFW_KEY_UP => com.mojang.blaze3d.platform.InputConstants.KEY_UP
+GLFW.GLFW_KEY_DOWN => com.mojang.blaze3d.platform.InputConstants.KEY_DOWN
+GLFW.GLFW_KEY_LEFT => com.mojang.blaze3d.platform.InputConstants.KEY_LEFT
+GLFW.GLFW_KEY_RIGHT => com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT
+GLFW.GLFW_KEY_HOME => com.mojang.blaze3d.platform.InputConstants.KEY_HOME
+GLFW.GLFW_KEY_END => com.mojang.blaze3d.platform.InputConstants.KEY_END
+GLFW.GLFW_KEY_MINUS => com.mojang.blaze3d.platform.InputConstants.KEY_MINUS
+GLFW.GLFW_KEY_EQUAL => com.mojang.blaze3d.platform.InputConstants.KEY_EQUALS
+GLFW.GLFW_KEY_KP_ADD => com.mojang.blaze3d.platform.InputConstants.KEY_ADD
+GLFW.GLFW_KEY_ENTER => com.mojang.blaze3d.platform.InputConstants.KEY_RETURN
+GLFW.GLFW_KEY_KP_ENTER => com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER
+GLFW.GLFW_KEY_ESCAPE => com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE
+GLFW.GLFW_KEY_KP_SUBTRACT => org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_KP_MINUS
+# Screens that compare raw GLFW key codes.
+keyCode == 256 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE
+keyCode == 257 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN
+keyCode == 335 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER
+keyCode == 259 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE
+keyCode == 261 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_DELETE
+keyCode == 263 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_LEFT
+keyCode == 262 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT
+keyCode == 265 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_UP
+keyCode == 264 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_DOWN
+keyCode == 268 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_HOME
+keyCode == 269 => keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_END
+button == 0 => button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
+button() == 0 => button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
+button != 0 => button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
+button() != 0 => button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
+button == 1 => button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
+# SDL only delivers typed characters after text input is started; the note editor has no EditBox.
+bookX = (this.width - BOOK_WIDTH) / 2; => this.minecraft.textInputManager().startTextInput(this); bookX = (this.width - BOOK_WIDTH) / 2;
+# Structures.
+level.getStructureManager() => level.getStructureTemplateManager()
+server.getStructureManager() => server.getStructureTemplateManager()
+structureManager.setStartForStructure(sectionPos, structure, start, chunk); => structureManager.setStartForStructure(structure, start, chunk);
+sm.getStartForStructure(sp, structure, chunk) => sm.getStartForStructure(structure, chunk)
+!sm.hasAnyStructureAt(probe) => sm.getAllStructuresAt(probe).isEmpty()
+jigsaw.info(). => jigsaw.
+# Spawn and biomes. The generator now owns the spawn search.
+ChunkPos chunk = new ChunkPos(randomState.sampler().findSpawnPosition()); => ChunkPos chunk = generator.getOrigin(randomState);
+biomeSource.getNoiseBiome(qx, qy, qz, randomState.sampler()) => biomeSource.createUncachedResolver(randomState).getNoiseBiome(qx, qy, qz)
+biomeSource.getNoiseBiome(quartX, 16, quartZ, randomState.sampler()) => biomeSource.createUncachedResolver(randomState).getNoiseBiome(quartX, 16, quartZ)
+# Configured features became the feature registry; the road config has no fields.
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature; => 
+ConfiguredFeature<?, ?> cf = reg.get(ROAD_CF_ID); => 
+PathFeatureConfig cfg = (cf != null && cf.config() instanceof PathFeatureConfig rfc) ? rfc : new PathFeatureConfig(); => PathFeatureConfig cfg = new PathFeatureConfig();
+net.minecraft.core.registries.Registries.CONFIGURED_FEATURE => net.minecraft.core.registries.Registries.FEATURE
+# Features lost their config and place context: the type registry holds codecs, data holds instances.
+registry.equals(Registries.FEATURE) => registry.equals(Registries.FEATURE_TYPE)
+new PathFeature(PathFeatureConfig.CODEC) => PathFeature.CODEC
+registerContent(BuiltInRegistries.FEATURE); => registerContent(BuiltInRegistries.FEATURE_TYPE);
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration; => 
+public class PathFeatureConfig implements FeatureConfiguration { => public class PathFeatureConfig {
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext; => 
+public class PathFeature extends Feature<PathFeatureConfig> { => public class PathFeature implements Feature {
+public PathFeature(Codec<PathFeatureConfig> codec) { => public static final com.mojang.serialization.MapCodec<PathFeature> CODEC = com.mojang.serialization.MapCodec.unit(PathFeature::new); public com.mojang.serialization.MapCodec<PathFeature> codec() { return CODEC; } public PathFeature() {
+super(codec); => 
+public boolean place(FeaturePlaceContext<PathFeatureConfig> ctx) { => public boolean place(WorldGenLevel level, net.minecraft.world.level.chunk.ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos origin) {
+WorldGenLevel world = ctx.level(); => WorldGenLevel world = level;
+ChunkPos currentChunk = new ChunkPos(ctx.origin()); => ChunkPos currentChunk = ChunkPos.containing(origin);
+RandomSource random = ctx.random(); => RandomSource random = randomSource;
