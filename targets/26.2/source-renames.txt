@@ -1,0 +1,12 @@
+# Pure API renames from 26.1.2 to 26.2. One "from => to" per line.
+# Screens moved from Minecraft to its Gui, and the subtitles from Gui to its Hud.
+minecraft.setScreen( => minecraft.gui.setScreen(
+getInstance().setScreen( => getInstance().gui.setScreen(
+client.setScreen( => client.gui.setScreen(
+mc.setScreen( => mc.gui.setScreen(
+minecraft.screen => minecraft.gui.screen()
+client.screen => client.gui.screen()
+mc.screen => mc.gui.screen()
+gui.extractDeferredSubtitles() => gui.hud.extractDeferredSubtitles()
+# BlockPos.getCenter() was removed.
+segments.get(i).middlePos().getCenter() => net.minecraft.world.phys.Vec3.atCenterOf(segments.get(i).middlePos())
