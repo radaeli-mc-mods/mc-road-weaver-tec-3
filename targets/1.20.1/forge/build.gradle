@@ -16,7 +16,12 @@ configurations {
 def forgeCoordinate = "${minecraftVersion}-${property('forge_version')}".toString()
 
 legacyForge {
-    setVersion(forgeCoordinate)
+    enable {
+        forgeVersion = forgeCoordinate
+        // With the CI variable set, ModDev skips the recompilation and leaves Forge's signature in a JAR whose classes
+        // it changed. The JVM then rejects those classes in the unit tests.
+        disableRecompilation = false
+    }
 
     mods {
         "${modId}" { sourceSet sourceSets.main }
