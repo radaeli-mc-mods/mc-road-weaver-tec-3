@@ -1,3 +1,15 @@
+> **Disclaimer:** This fork adds support for Tectonic v3 only. No other improvements over the original RoadWeaver have been implemented.
+
+## RoadWeaver with Tectonic v3 support
+
+This is a fork of the original **RoadWeaver** by **shiroha**, with support for Tectonic v3. All credit for the original mod belongs to its creator.
+
+- [Original mod on CurseForge](https://www.curseforge.com/minecraft/mc-mods/roadweaver)
+- [Creator's profile and projects](https://www.curseforge.com/members/shiroha/projects)
+- [Original GitHub repository](https://github.com/shiroha-233/RoadWeaver)
+
+---
+
 # RoadWeaver
 [![Modrinth Downloads](https://img.shields.io/modrinth/dt/6jk8Pote?style=flat-square&logo=Modrinth&label=Modrinth)](https://modrinth.com/mod/roadweaver)
 [![CurseForge Downloads](https://img.shields.io/curseforge/dt/1358489?style=flat-square&logo=CurseForge&label=CurseForge&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/roadweaver)
@@ -47,7 +59,8 @@ A Minecraft mod that automatically generates beautiful roads between villages or
 
 ### Known Compatibility & Performance Issues
 
-- This mod (2.0.6+) is compatible with Tectonic-V2 / Epic Terrain / Terralith, but **incompatible with Tectonic-V3**
+- This fork supports **Tectonic 3.0.28 on NeoForge 1.21.1**, including custom terrain height limits and alternate noise scaling. See the [Tectonic 3 guide](docs/tectonic3.md) and [configuration reference](docs/configuration.md).
+- Existing chunks and roads are preserved when updating. Roads appear as new chunks generate; previously explored chunks are not paved retroactively.
 - This mod relies on vanilla mechanics, so it's incompatible with mods that overhaul vanilla mechanics like TerraFirmaCraft: The Next Generation
 
 **Incompatibility symptoms:**

@@ -1,0 +1,102 @@
+{
+  "date": "2026-11-01",
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.80",
+  "tectonic": "3.0.28",
+  "apollib": "1.1.6",
+  "lithostitched": "1.7.13",
+  "device": "gfx1010:xnack-",
+  "results": [
+    {
+      "scenario": "default",
+      "height": "NoiseSettings[minY=-64, height=384, noiseSizeHorizontal=1, noiseSizeVertical=2]",
+      "fluids": "FluidPickerProfile[lavaLevel=-54, lavaThreshold=-54]",
+      "fingerprint": "5ebe1936c215141c43d1ea074ff0fb7204054e2846d1bbf4f64bbc521dc1cfd4",
+      "originalGpuGraph": "false",
+      "originalLava": "-54",
+      "gpu": "OPENCL_ACCURATE",
+      "physicalRoad": "pavedColumns=24 reopened=true",
+      "noiseChunks": 1,
+      "backend": "BackendSnapshot[cpuChunks=8, gpuChunks=5, cpuColumns=2048, gpuColumns=1280, cpuNanos=302167400, gpuNanos=334494900, gpuKernelNanos=215797240, gpuLatticeKernelNanos=4440, gpuPreliminaryKernelNanos=15412720, gpuAquiferKernelNanos=3779480, gpuHeightKernelNanos=196600600, gpuQueueWaitNanos=45200, validationPasses=1, validationFailures=0, fallbacks=0, validationStatus=PASSED, lastFallbackReason=]",
+      "pass": true
+    },
+    {
+      "scenario": "config-change",
+      "height": "NoiseSettings[minY=-128, height=448, noiseSizeHorizontal=1, noiseSizeVertical=2]",
+      "fluids": "FluidPickerProfile[lavaLevel=-118, lavaThreshold=-118]",
+      "fingerprint": "d81fc6f71bd8c445f947f9d5bc5d10e2e55d846e76ec14b0f549919020160eca",
+      "originalGpuGraph": "false",
+      "originalLava": "-54",
+      "gpu": "OPENCL_ACCURATE",
+      "physicalRoad": "pavedColumns=24 reopened=true",
+      "noiseChunks": 1,
+      "backend": "BackendSnapshot[cpuChunks=8, gpuChunks=5, cpuColumns=2048, gpuColumns=1280, cpuNanos=324665800, gpuNanos=364183900, gpuKernelNanos=264386040, gpuLatticeKernelNanos=4680, gpuPreliminaryKernelNanos=22717600, gpuAquiferKernelNanos=3997280, gpuHeightKernelNanos=237666480, gpuQueueWaitNanos=55200, validationPasses=1, validationFailures=0, fallbacks=0, validationStatus=PASSED, lastFallbackReason=]",
+      "pass": true
+    },
+    {
+      "scenario": "increased-height",
+      "height": "NoiseSettings[minY=-64, height=704, noiseSizeHorizontal=1, noiseSizeVertical=2]",
+      "fluids": "FluidPickerProfile[lavaLevel=-54, lavaThreshold=-54]",
+      "fingerprint": "7b30bf1891456d0363dd12e9565d5a6acab6682a63dbbeedaba7efc531f0243e",
+      "originalGpuGraph": "false",
+      "originalLava": "-54",
+      "gpu": "OPENCL_ACCURATE",
+      "physicalRoad": "pavedColumns=24 reopened=true",
+      "noiseChunks": 1,
+      "backend": "BackendSnapshot[cpuChunks=8, gpuChunks=5, cpuColumns=2048, gpuColumns=1280, cpuNanos=399949100, gpuNanos=504214200, gpuKernelNanos=392873680, gpuLatticeKernelNanos=4440, gpuPreliminaryKernelNanos=32440800, gpuAquiferKernelNanos=2391640, gpuHeightKernelNanos=358036800, gpuQueueWaitNanos=72100, validationPasses=1, validationFailures=0, fallbacks=0, validationStatus=PASSED, lastFallbackReason=]",
+      "pass": true
+    },
+    {
+      "scenario": "min-y",
+      "height": "NoiseSettings[minY=-128, height=448, noiseSizeHorizontal=1, noiseSizeVertical=2]",
+      "fluids": "FluidPickerProfile[lavaLevel=-118, lavaThreshold=-118]",
+      "fingerprint": "d81fc6f71bd8c445f947f9d5bc5d10e2e55d846e76ec14b0f549919020160eca",
+      "originalGpuGraph": "false",
+      "originalLava": "-54",
+      "gpu": "OPENCL_ACCURATE",
+      "physicalRoad": "pavedColumns=24 reopened=true",
+      "noiseChunks": 1,
+      "backend": "BackendSnapshot[cpuChunks=8, gpuChunks=5, cpuColumns=2048, gpuColumns=1280, cpuNanos=339906300, gpuNanos=373880700, gpuKernelNanos=264931000, gpuLatticeKernelNanos=4400, gpuPreliminaryKernelNanos=23256520, gpuAquiferKernelNanos=3960360, gpuHeightKernelNanos=237709720, gpuQueueWaitNanos=58900, validationPasses=1, validationFailures=0, fallbacks=0, validationStatus=PASSED, lastFallbackReason=]",
+      "pass": true
+    },
+    {
+      "scenario": "smoother",
+      "height": "NoiseSettings[minY=-64, height=384, noiseSizeHorizontal=1, noiseSizeVertical=2]",
+      "fluids": "FluidPickerProfile[lavaLevel=-54, lavaThreshold=-54]",
+      "fingerprint": "a7b219e50d72d3c4f5a4f5aeea0db2fadfc766ae8eda338f1fadcf872ed097d8",
+      "originalGpuGraph": "false",
+      "originalLava": "-54",
+      "gpu": "OPENCL_ACCURATE",
+      "physicalRoad": "pavedColumns=24 reopened=true",
+      "noiseChunks": 1,
+      "backend": "BackendSnapshot[cpuChunks=8, gpuChunks=5, cpuColumns=2048, gpuColumns=1280, cpuNanos=360365500, gpuNanos=354199200, gpuKernelNanos=215055120, gpuLatticeKernelNanos=4440, gpuPreliminaryKernelNanos=12128000, gpuAquiferKernelNanos=3827320, gpuHeightKernelNanos=199095360, gpuQueueWaitNanos=75500, validationPasses=1, validationFailures=0, fallbacks=0, validationStatus=PASSED, lastFallbackReason=]",
+      "pass": true
+    },
+    {
+      "scenario": "ultrasmooth",
+      "height": "NoiseSettings[minY=-64, height=384, noiseSizeHorizontal=1, noiseSizeVertical=2]",
+      "fluids": "FluidPickerProfile[lavaLevel=-54, lavaThreshold=-54]",
+      "fingerprint": "4cb29822e5e52b65436aa4012a9d023d5da81d2d72b234bb5f9f99bce161a9ba",
+      "originalGpuGraph": "false",
+      "originalLava": "-54",
+      "gpu": "OPENCL_ACCURATE",
+      "physicalRoad": "pavedColumns=24 reopened=true",
+      "noiseChunks": 1,
+      "backend": "BackendSnapshot[cpuChunks=8, gpuChunks=5, cpuColumns=2048, gpuColumns=1280, cpuNanos=314665600, gpuNanos=334475400, gpuKernelNanos=221445920, gpuLatticeKernelNanos=4560, gpuPreliminaryKernelNanos=12384520, gpuAquiferKernelNanos=3910000, gpuHeightKernelNanos=205146840, gpuQueueWaitNanos=59800, validationPasses=1, validationFailures=0, fallbacks=0, validationStatus=PASSED, lastFallbackReason=]",
+      "pass": true
+    },
+    {
+      "scenario": "no-tectonic",
+      "height": "NoiseSettings[minY=-64, height=384, noiseSizeHorizontal=1, noiseSizeVertical=2]",
+      "fluids": "FluidPickerProfile[lavaLevel=-54, lavaThreshold=-54]",
+      "fingerprint": "075ada44203ff57681da40d8d1551dc8a2b2020c12dab5cf025378e1f6f27c3f",
+      "originalGpuGraph": "true",
+      "originalLava": "-54",
+      "gpu": "OPENCL_ACCURATE",
+      "physicalRoad": "pavedColumns=24 reopened=true",
+      "noiseChunks": 2,
+      "backend": "BackendSnapshot[cpuChunks=8, gpuChunks=5, cpuColumns=2048, gpuColumns=1280, cpuNanos=155552400, gpuNanos=208750900, gpuKernelNanos=113113400, gpuLatticeKernelNanos=4640, gpuPreliminaryKernelNanos=10969520, gpuAquiferKernelNanos=1118880, gpuHeightKernelNanos=101020360, gpuQueueWaitNanos=50300, validationPasses=1, validationFailures=0, fallbacks=0, validationStatus=PASSED, lastFallbackReason=]",
+      "pass": true
+    }
+  ]
+}
